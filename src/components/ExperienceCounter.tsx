@@ -1,0 +1,127 @@
+import React, { useState, useEffect } from 'react';
+import { motion } from 'motion/react';
+import { Clock, Calendar, Zap } from 'lucide-react';
+import { PROFILE_DATA } from '../data/profile';
+import { calculateCybersecurityExperience } from '../utils/experience';
+
+export const ExperienceCounter: React.FC = () => {
+  const [now, setNow] = useState(new Date());
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setNow(new Date());
+    }, 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const exp = calculateCybersecurityExperience(PROFILE_DATA.personal.careerStartDate, now);
+
+  const hours = String(now.getHours()).padStart(2, '0');
+  const minutes = String(now.getMinutes()).padStart(2, '0');
+  const seconds = String(now.getSeconds()).padStart(2, '0');
+
+  // Never show a "0 Years" metric tile when elapsed duration is under 1 full year
+  const durationTiles = [
+    ...(exp.years > 0
+      ? [{ val: exp.years, label: exp.years === 1 ? 'Year' : 'Years', color: 'text-emerald-400' }]
+      : []),
+    { val: exp.months, label: exp.months === 1 ? 'Month' : 'Months', color: 'text-emerald-400' },
+    { val: exp.days, label: exp.days === 1 ? 'Day' : 'Days', color: 'text-emerald-400' },
+    { val: exp.totalDays, label: 'Total Days', color: 'text-cyan-400' }
+  ];
+
+  return (
+    <section id="experience" className="py-16 bg-[#050505]/30 border-y border-[#1f1f23] relative overflow-hidden">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        {/* Header */}
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.25 }}
+          transition={{ duration: 0.45 }}
+          className="text-center max-w-3xl mx-auto mb-10"
+        >
+          <div className="inline-flex items-center gap-2 font-mono text-xs text-emerald-400 mb-3">
+            <Clock className="w-4 h-4" />
+            <span>Dynamic Research Tenure</span>
+          </div>
+
+          <h2 className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">
+            Cybersecurity Research Tenure
+          </h2>
+
+          <p className="mt-2 text-sm sm:text-base text-[#94a3b8]">
+            Calculated dynamically from <span className="text-emerald-400 font-mono font-semibold">March 2, 2026</span> — tracking continuous research across 150+ self-reported findings.
+          </p>
+        </motion.div>
+
+        {/* Primary Display Box */}
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.5 }}
+          className="max-w-4xl mx-auto bg-[#0f0f12]/90 backdrop-blur-md border border-[#1f1f23] rounded p-6 sm:p-8 relative overflow-hidden"
+        >
+          {/* Subtle animated sweep line */}
+          <motion.div
+            aria-hidden="true"
+            initial={{ x: '-100%' }}
+            animate={{ x: '220%' }}
+            transition={{ duration: 4.5, repeat: Infinity, ease: 'linear', repeatDelay: 1.5 }}
+            className="pointer-events-none absolute top-0 left-0 w-1/2 h-px bg-gradient-to-r from-transparent via-emerald-400/70 to-transparent"
+          />
+
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#1f1f23] pb-4 mb-6 font-mono text-xs">
+            <div className="flex items-center gap-2 text-slate-300">
+              <Calendar className="w-4 h-4 text-emerald-400" />
+              <span>Start Date: <strong className="text-emerald-400">March 2, 2026</strong></span>
+            </div>
+
+            <div className="text-[#94a3b8] tabular-nums">
+              Current Clock: <strong className="text-slate-200">{now.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })} · {hours}:{minutes}:{seconds}</strong>
+            </div>
+          </div>
+
+          <div className="text-center py-4 my-2">
+            <div className="text-xs font-mono text-[#94a3b8] mb-2">
+              Exact Active Duration
+            </div>
+            <div className="text-3xl sm:text-5xl lg:text-6xl font-extrabold font-mono text-emerald-400 tracking-tight tabular-nums">
+              {exp.formatted}
+            </div>
+            <div className="mt-3 text-slate-300 font-mono text-xs">
+              {exp.sinceText} · <span className="tabular-nums text-emerald-400">{exp.totalDays}</span> Total Days Elapsed · <span className="text-white font-semibold">150+ Reports (Self-Reported)</span>
+            </div>
+          </div>
+
+          <div className={`grid grid-cols-1 sm:grid-cols-3 ${durationTiles.length === 4 ? 'md:grid-cols-4' : 'md:grid-cols-3'} gap-4 mt-8 pt-6 border-t border-[#1f1f23]`}>
+            {durationTiles.map((item, idx) => (
+              <motion.div
+                key={item.label}
+                whileHover={{ y: -3 }}
+                initial={{ opacity: 0, y: 10 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.35, delay: idx * 0.05 }}
+                className="p-4 rounded bg-[#050505] border border-[#1f1f23] hover:border-emerald-500/40 transition-colors text-center font-mono"
+              >
+                <div className={`text-2xl sm:text-3xl font-extrabold tabular-nums ${item.color}`}>
+                  {item.val}
+                </div>
+                <div className="text-xs text-[#94a3b8] mt-1 font-medium">
+                  {item.label}
+                </div>
+              </motion.div>
+            ))}
+          </div>
+
+          <div className="mt-6 text-center font-mono text-[11px] text-[#94a3b8] flex items-center justify-center gap-2">
+            <Zap className="w-3.5 h-3.5 text-emerald-400" />
+            <span>Auto-calculates exact calendar duration across leap years and month boundaries.</span>
+          </div>
+        </motion.div>
+      </div>
+    </section>
+  );
+};
