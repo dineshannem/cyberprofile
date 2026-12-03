@@ -7,6 +7,12 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import dotenv from 'dotenv';
 import PDFDocument from 'pdfkit';
+import {
+  buildGithubReportsPayload,
+  GITHUB_REPORTS_REPO,
+  VERIFIED_REPO_REPORT_PATHS,
+  type GitHubReportsPayload
+} from './src/data/githubReports';
 
 dotenv.config();
 
@@ -56,6 +62,7 @@ interface ContactSubmission {
 const geoCache = new Map<string, { data: IpGeoInfo; expiresAt: number }>();
 const contactInbox: ContactSubmission[] = [];
 const rateLimitStore = new Map<string, number[]>();
+let githubReportsCache: { payload: GitHubReportsPayload; expiresAt: number } | null = null;
 
 function normalizeIp(rawIp: string | undefined | null): string {
   if (!rawIp) return '127.0.0.1';
@@ -417,6 +424,7 @@ async function createServer() {
   const reconLimiter = createRateLimiter('recon', 30, 60 * 1000);
   const lookupLimiter = createRateLimiter('lookup', 15, 60 * 1000);
   const contactLimiter = createRateLimiter('contact', 8, 15 * 60 * 1000);
+  const githubReportsLimiter = createRateLimiter('github-reports', 20, 60 * 1000);
 
   // Transient Visitor Connection Inspection Endpoint (no cross-visitor tracking or shared ledger)
   app.get('/api/recon', reconLimiter, async (req: Request, res: Response) => {
@@ -719,6 +727,64 @@ async function createServer() {
       referenceId,
       timestamp
     });
+  });
+
+  // Real-Time GitHub Vulnerability Reports Index Endpoint (dineshannem/cybersecurity)
+  app.get('/api/github-reports', githubReportsLimiter, async (req: Request, res: Response) => {
+    const forceRefresh = req.query.refresh === '1';
+    if (!forceRefresh && githubReportsCache && githubReportsCache.expiresAt > Date.now()) {
+      res.setHeader('Cache-Control', 'public, max-age=300');
+      res.json(githubReportsCache.payload);
+      return;
+    }
+
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 4500);
+
+    try {
+      const apiUrl = `https://api.github.com/repos/${GITHUB_REPORTS_REPO.owner}/${GITHUB_REPORTS_REPO.repo}/git/trees/${GITHUB_REPORTS_REPO.branch}?recursive=1`;
+      const ghRes = await fetch(apiUrl, {
+        signal: controller.signal,
+        headers: {
+          Accept: 'application/vnd.github+json',
+          'User-Agent': 'dineshannem-cybersecurity-portfolio'
+        }
+      });
+
+      if (ghRes.ok) {
+        const treeJson = (await ghRes.json()) as {
+          tree?: Array<{ path?: string; type?: string }>;
+        };
+        const blobPaths = Array.isArray(treeJson.tree)
+          ? treeJson.tree
+              .filter(item => item.type === 'blob' && typeof item.path === 'string')
+              .map(item => item.path as string)
+          : [];
+
+        if (blobPaths.length > 0) {
+          const payload = buildGithubReportsPayload(blobPaths, 'github-live');
+          githubReportsCache = {
+            payload,
+            expiresAt: Date.now() + 10 * 60 * 1000
+          };
+          res.setHeader('Cache-Control', 'no-store');
+          res.json(payload);
+          return;
+        }
+      }
+    } catch {
+      // Gracefully fall back to verified repo snapshot below
+    } finally {
+      clearTimeout(timeout);
+    }
+
+    const fallbackPayload = buildGithubReportsPayload(VERIFIED_REPO_REPORT_PATHS, 'verified-snapshot');
+    githubReportsCache = {
+      payload: fallbackPayload,
+      expiresAt: Date.now() + 2 * 60 * 1000
+    };
+    res.setHeader('Cache-Control', 'no-store');
+    res.json(fallbackPayload);
   });
 
   // Real Downloadable PDF Resume Endpoint (using pdfkit)

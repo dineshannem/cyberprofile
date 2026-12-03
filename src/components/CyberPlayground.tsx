@@ -455,11 +455,16 @@ export const CyberPlayground: React.FC<CyberPlaygroundProps> = ({
 
         case 'reports':
           appendLines([
-            { text: '150+ Security Reports Documented Since March 2, 2026', tone: 'cyan' },
-            { text: 'Primary Domain : E-Commerce Web Applications & REST APIs', tone: 'white' },
-            { text: 'Severity Tiers : CRITICAL · HIGH · MEDIUM · LOW · INFORMATIVE', tone: 'emerald' },
-            { text: `Repository     : ${PROFILE_DATA.personal.reportsRepoUrl}`, tone: 'cyan' },
-            { text: 'Disclosure     : All production identifiers strictly sanitized', tone: 'muted' }
+            { text: '168 Real Security Reports Documented Across 34 Scopes (Since March 2, 2026)', tone: 'cyan' },
+            { text: 'Repository     : https://github.com/dineshannem/cybersecurity', tone: 'cyan' },
+            { text: 'Flagship Bugs  :', tone: 'emerald' },
+            { text: '  [CRITICAL] 000 → 200 WAF Bypass (Server Response Manipulation) [sva]', tone: 'white' },
+            { text: '  [CRITICAL] Exposure of 298+ API Keys & SQL Injection (Time & Union) [sva]', tone: 'white' },
+            { text: '  [CRITICAL] BOLA Unauthenticated Checkout/Payment Bypass [ikkatdoor.com · katansi.com]', tone: 'white' },
+            { text: '  [CRITICAL] Chained Session Hijacking & CSRF Account Takeover [muhurth]', tone: 'white' },
+            { text: '  [HIGH]     SSRF in UCP/MCP Agent Profile Discovery [ourdve.com]', tone: 'white' },
+            { text: '  [HIGH]     Unbounded Cart Integer Overflow & OTP Bypass [mytabi.in · shopdrawn]', tone: 'white' },
+            { text: 'Disclosure     : Live GitHub sync active in #findings archive', tone: 'muted' }
           ]);
           break;
 

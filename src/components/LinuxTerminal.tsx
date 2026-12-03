@@ -21,7 +21,7 @@ export const LinuxTerminal: React.FC = () => {
     {
       id: 'init-2',
       command: 'reports',
-      output: '150+ E-Commerce & Web Security Reports submitted since March 2, 2026 (Critical · High · Medium · Low · Informative)'
+      output: '168 Real Reports Across 34 Scopes (github.com/dineshannem/cybersecurity) — WAF Bypass, SQLi, BOLA, SSRF, Integer Overflow & Secret Exposure'
     }
   ]);
 
@@ -66,7 +66,7 @@ export const LinuxTerminal: React.FC = () => {
         break;
 
       case 'reports':
-        outputResult = '150+ Security Reports since March 2, 2026 | Domain: E-Commerce Web Applications | Severities: Critical, High, Medium, Low & Informative';
+        outputResult = '168 Real Reports in github.com/dineshannem/cybersecurity | Top Findings: 000→200 WAF Bypass, 298+ API Keys, SQLi (Time/Union), Checkout BOLA, UCP/MCP SSRF, Cart Integer Overflow & Subdomain Takeover.';
         break;
 
       case 'postman':
