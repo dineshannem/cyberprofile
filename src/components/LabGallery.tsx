@@ -1,10 +1,36 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Camera, Maximize2, X, Shield, Terminal, Network, Lock, ChevronLeft, ChevronRight } from 'lucide-react';
+import {
+  Camera,
+  Maximize2,
+  X,
+  Shield,
+  Terminal,
+  Network,
+  Lock,
+  Unlock,
+  Shuffle,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight
+} from 'lucide-react';
+import {
+  SECURITY_LABS,
+  getSecurityLabById,
+  pickRandomSecurityLab
+} from '../data/securityLabs';
+import { LabWorkbench } from './LabWorkbench';
 import labCommandCenterImg from '../assets/images/lab_command_center_1796022607010.jpg';
 import apiPentestWorkflowImg from '../assets/images/api_pentest_workflow_1796022608760.jpg';
 import wafOriginAnalysisImg from '../assets/images/waf_origin_analysis_1796022609353.jpg';
 import researcherWorkspaceDetailImg from '../assets/images/researcher_workspace_detail_1796022609055.jpg';
+
+interface LabGalleryProps {
+  solvedLabIds?: string[];
+  entryLabId?: string | null;
+  onSolveLab?: (labId: string) => void;
+  onRelockGate?: () => void;
+}
 
 interface GalleryItem {
   id: string;
@@ -83,9 +109,29 @@ function renderFallbackIcon(icon: GalleryItem['icon']) {
   }
 }
 
-export const LabGallery: React.FC = () => {
+export const LabGallery: React.FC<LabGalleryProps> = ({
+  solvedLabIds = [],
+  entryLabId = null,
+  onSolveLab,
+  onRelockGate
+}) => {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [brokenImages, setBrokenImages] = useState<Record<string, boolean>>({});
+  const [activeLabId, setActiveLabId] = useState<string>(() => {
+    if (entryLabId && getSecurityLabById(entryLabId)) {
+      return entryLabId;
+    }
+    return SECURITY_LABS[0].id;
+  });
+
+  useEffect(() => {
+    if (entryLabId && getSecurityLabById(entryLabId)) {
+      setActiveLabId(entryLabId);
+    }
+  }, [entryLabId]);
+
+  const activeLab = getSecurityLabById(activeLabId) ?? SECURITY_LABS[0];
+  const entryLab = getSecurityLabById(entryLabId);
 
   const featured = GALLERY_ITEMS[0];
   const secondary = GALLERY_ITEMS.slice(1);
@@ -120,6 +166,11 @@ export const LabGallery: React.FC = () => {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [selectedIndex, handlePrev, handleNext]);
 
+  const handlePickRandomPracticeLab = () => {
+    const next = pickRandomSecurityLab(activeLab.id);
+    setActiveLabId(next.id);
+  };
+
   return (
     <section id="lab-gallery" className="py-20 bg-[#050505]/30 border-t border-[#1f1f23] relative overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-10">
@@ -133,17 +184,127 @@ export const LabGallery: React.FC = () => {
         >
           <div>
             <div className="font-mono text-xs text-emerald-400 mb-2 flex items-center gap-2">
-              <Camera className="w-4 h-4" />
-              <span>Visual Operations Environment</span>
+              <Terminal className="w-4 h-4" />
+              <span>Interactive Challenge Showcase &amp; Visual Lab</span>
             </div>
             <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
-              Security Lab & Research Showcase
+              Security Lab &amp; Research Showcase
             </h2>
           </div>
           <p className="text-xs font-mono text-[#94a3b8] max-w-md">
-            Inside the offensive testing workstation, API testing setup, and infrastructure defense boundary. Click any frame or use arrow keys in preview.
+            Practice any of the 6 rotating simple-to-medium security labs, re-test the entry gate with a fresh randomized challenge, or inspect the offensive workstation gallery below.
           </p>
         </motion.div>
+
+        {/* Interactive Security Lab Runner & Gate Status */}
+        <div className="bg-[#0f0f12]/90 border border-[#1f1f23] rounded p-5 sm:p-6 space-y-6">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-[#1f1f23]">
+            <div className="space-y-1">
+              <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
+                <span className="text-emerald-400 inline-flex items-center gap-1.5 font-semibold">
+                  <Unlock className="w-3.5 h-3.5" />
+                  <span>Portfolio Access Unlocked</span>
+                </span>
+                {entryLab && (
+                  <>
+                    <span className="text-[#94a3b8]" aria-hidden="true">·</span>
+                    <span className="text-slate-300">
+                      Cleared Entry Lab: <strong className="text-white">{entryLab.code}</strong> ({entryLab.title})
+                    </span>
+                  </>
+                )}
+              </div>
+              <div className="text-xs font-mono text-[#94a3b8] tabular-nums">
+                Practice Progress: <span className="text-cyan-300 font-semibold">{solvedLabIds.length} / {SECURITY_LABS.length}</span> rotating labs cleared in this session
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onClick={handlePickRandomPracticeLab}
+                className="min-h-[40px] px-3.5 py-2 rounded bg-[#050505] hover:bg-[#141418] border border-[#1f1f23] hover:border-cyan-500/50 text-xs font-mono text-cyan-300 inline-flex items-center gap-2 cursor-pointer transition-colors"
+              >
+                <Shuffle className="w-3.5 h-3.5" />
+                <span>Load Random Practice Lab</span>
+              </button>
+
+              {onRelockGate && (
+                <button
+                  type="button"
+                  onClick={onRelockGate}
+                  className="min-h-[40px] px-3.5 py-2 rounded bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/45 text-xs font-mono text-emerald-300 inline-flex items-center gap-2 cursor-pointer transition-colors"
+                >
+                  <Lock className="w-3.5 h-3.5" />
+                  <span>Lock Portfolio &amp; Test New Random Lab</span>
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            {/* Rotating Lab Selector Rail */}
+            <div className="lg:col-span-4 space-y-2">
+              <div className="text-[11px] font-mono text-[#94a3b8] pb-1">
+                Select Security Challenge ({SECURITY_LABS.length} Rotating Labs)
+              </div>
+              {SECURITY_LABS.map(item => {
+                const isSelected = item.id === activeLab.id;
+                const isCleared = solvedLabIds.includes(item.id);
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setActiveLabId(item.id)}
+                    className={`w-full text-left p-3.5 rounded border transition-colors cursor-pointer space-y-1 ${
+                      isSelected
+                        ? 'bg-[#050505] border-emerald-500/60'
+                        : 'bg-[#050505]/50 border-[#1f1f23] hover:border-slate-600'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2 font-mono text-[11px]">
+                      <span className={isSelected ? 'text-emerald-400 font-bold' : 'text-cyan-300'}>
+                        {item.code} · {item.difficulty}
+                      </span>
+                      {isCleared ? (
+                        <span className="text-emerald-400 inline-flex items-center gap-1">
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          <span>Cleared</span>
+                        </span>
+                      ) : (
+                        <span className="text-[#94a3b8]">Practice</span>
+                      )}
+                    </div>
+                    <div className="text-xs font-semibold text-white leading-snug">
+                      {item.title}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Embedded Practice Workbench */}
+            <div className="lg:col-span-8">
+              <LabWorkbench
+                lab={activeLab}
+                isSolved={solvedLabIds.includes(activeLab.id)}
+                onSolve={labId => onSolveLab?.(labId)}
+                submitLabel="Run Security Check"
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Visual Operations Workstation Subheading */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2">
+          <div className="font-mono text-xs text-cyan-300 flex items-center gap-2">
+            <Camera className="w-4 h-4" />
+            <span>Visual Operations Environment · Workstation &amp; Edge Boundary</span>
+          </div>
+          <span className="font-mono text-[11px] text-[#94a3b8]">
+            Click any frame to open interactive high-res preview (← / → / Esc)
+          </span>
+        </div>
 
         {/* Featured 16:9 Command Center Spotlight */}
         <motion.div

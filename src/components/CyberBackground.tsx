@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import {
   DEFAULT_ENVIRONMENT_CONFIG,
   EnvironmentConfig,
@@ -61,22 +61,21 @@ interface PacketLaneItem {
   speed: number;
   length: number;
   color: string;
-  label: string;
+  deflected: boolean;
 }
 
 interface MatrixColumn {
   x: number;
   y: number;
   speed: number;
-  token: string;
   alpha: number;
   depth: number;
+  length: number;
 }
 
 interface RadarBlip {
   angle: number;
   distRatio: number;
-  label: string;
   life: number;
 }
 
@@ -133,29 +132,16 @@ const GLOBAL_HUBS: GeoHub[] = [
   { name: 'SYD', lon: 151.2, lat: -33.8 }
 ];
 
-const TELEMETRY_TOKENS = [
-  '403->200',
-  'CF-RAY',
-  'ORIGIN:443',
-  'X-ORIG-URL',
-  'POSTMAN',
-  'BOLA/IDOR',
-  'SYN-ACK',
-  '0xA4F9',
-  'TLSv1.3',
-  'PTR/DNS'
-];
-
-const MATRIX_GLYPHS = '01ABCDEF9X7K2M8P4Q$#@%';
-const TERMINAL_STREAM_LINES = [
-  '$ ssh dinesh@recon-lab',
-  'GET /api/v2/orders HTTP/2',
-  'TLSv1.3 cipher=AES_256_GCM',
-  '[+] WAF policy verified',
-  'PTR -> origin-gw.internal',
-  'chmod 600 ~/.ssh/id_ed25519',
-  'tcpdump -i eth0 port 443',
-  'curl -sI https://edge.lab'
+const MATRIX_GLYPHS = '01ABCDEF9X7K2M8P4Q';
+const TERMINAL_STREAM_CODES = [
+  '0x4F · TLSv1.3 AES_256_GCM',
+  '0x8A · BOLA_CHECK_VERIFIED',
+  '0x2C · WAF_RULE_ENFORCED',
+  '0x91 · ORIGIN_MTLS_ACTIVE',
+  '0x3E · CSP_NONCE_ROTATED',
+  '0x7D · JWT_SIG_VALIDATED',
+  '0x1B · RATE_GUARD_NOMINAL',
+  '0x64 · ZERO_TRUST_BOUNDARY'
 ];
 
 function resolveMode(section: string, theme: PlaygroundThemeId): BackgroundAnimationMode {
@@ -202,6 +188,23 @@ function resolveMode(section: string, theme: PlaygroundThemeId): BackgroundAnima
   }
 }
 
+function getModeAmbientGradient(mode: BackgroundAnimationMode): string {
+  switch (mode) {
+    case 'theme-cyberpunk':
+      return 'radial-gradient(ellipse 75% 55% at 50% 85%, rgba(34, 211, 238, 0.14), rgba(99, 102, 241, 0.08) 45%, transparent 78%)';
+    case 'theme-soc':
+    case 'radar-recon':
+      return 'radial-gradient(circle at 50% 48%, rgba(56, 189, 248, 0.12), rgba(16, 185, 129, 0.06) 42%, transparent 75%)';
+    case 'theme-space':
+      return 'radial-gradient(circle at 28% 25%, rgba(34, 211, 238, 0.12), transparent 55%), radial-gradient(circle at 75% 70%, rgba(16, 185, 129, 0.09), transparent 55%)';
+    case 'theme-firewall':
+    case 'packet-storm':
+      return 'radial-gradient(ellipse 65% 75% at 50% 50%, rgba(34, 211, 238, 0.09), rgba(16, 185, 129, 0.05) 45%, transparent 76%)';
+    default:
+      return 'radial-gradient(ellipse 70% 55% at 50% 22%, rgba(16, 185, 129, 0.10), rgba(34, 211, 238, 0.04) 48%, transparent 78%)';
+  }
+}
+
 function pointInPolygon(lon: number, lat: number, polygon: Array<[number, number]>): boolean {
   let inside = false;
   for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
@@ -220,12 +223,21 @@ export const CyberBackground: React.FC<CyberBackgroundProps> = ({
   envConfig = DEFAULT_ENVIRONMENT_CONFIG
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const modeRef = useRef<BackgroundAnimationMode>(resolveMode(activeSection, envConfig.theme));
+  const resolvedMode = resolveMode(activeSection, envConfig.theme);
+  const targetModeRef = useRef<BackgroundAnimationMode>(resolvedMode);
+  const currentModeRef = useRef<BackgroundAnimationMode>(resolvedMode);
+  const prevModeRef = useRef<BackgroundAnimationMode | null>(null);
+  const fadeProgressRef = useRef<number>(1);
   const envRef = useRef<EnvironmentConfig>(envConfig);
-  const [posterFailed, setPosterFailed] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
-    modeRef.current = resolveMode(activeSection, envConfig.theme);
+    const nextMode = resolveMode(activeSection, envConfig.theme);
+    if (nextMode !== targetModeRef.current) {
+      prevModeRef.current = currentModeRef.current;
+      currentModeRef.current = nextMode;
+      targetModeRef.current = nextMode;
+      fadeProgressRef.current = 0;
+    }
   }, [activeSection, envConfig.theme]);
 
   useEffect(() => {
@@ -260,10 +272,10 @@ export const CyberBackground: React.FC<CyberBackgroundProps> = ({
     const pointer = { x: -9999, y: -9999, active: false };
 
     const project = (lon: number, lat: number): { x: number; y: number } => {
-      const mapWidth = Math.max(width * 0.98, 920);
-      const mapHeight = Math.min(height * 0.88, mapWidth * 0.5);
+      const mapWidth = Math.max(width * 0.96, 940);
+      const mapHeight = Math.min(height * 0.84, mapWidth * 0.49);
       const offsetX = (width - mapWidth) * 0.5;
-      const offsetY = (height - mapHeight) * 0.48;
+      const offsetY = (height - mapHeight) * 0.46;
 
       const x = offsetX + ((lon + 180) / 360) * mapWidth;
       const normalizedLat = (82 - lat) / (82 - -60);
@@ -274,8 +286,8 @@ export const CyberBackground: React.FC<CyberBackgroundProps> = ({
     let mapDots: Array<{ x: number; y: number; phase: number }> = [];
     const buildWorldMapDots = () => {
       mapDots = [];
-      const lonStep = width < 768 ? 3.8 : 2.6;
-      const latStep = width < 768 ? 3.8 : 2.6;
+      const lonStep = width < 768 ? 3.5 : 2.35;
+      const latStep = width < 768 ? 3.5 : 2.35;
       for (let lon = -170; lon <= 178; lon += lonStep) {
         for (let lat = -58; lat <= 82; lat += latStep) {
           for (let p = 0; p < CONTINENT_POLYGONS.length; p++) {
@@ -291,59 +303,51 @@ export const CyberBackground: React.FC<CyberBackgroundProps> = ({
     buildWorldMapDots();
 
     // Packet-storm state
-    const packetLanes: PacketLaneItem[] = Array.from({ length: 34 }, (_, i) => ({
+    const packetLanes: PacketLaneItem[] = Array.from({ length: 28 }, (_, i) => ({
       x: Math.random() * width,
-      y: ((i + 0.5) / 34) * height,
-      speed: (2.2 + Math.random() * 3.4) * (i % 3 === 0 ? -1 : 1),
-      length: 55 + Math.random() * 110,
-      color: i % 3 === 0 ? '34, 211, 238' : i % 4 === 0 ? '251, 191, 36' : '16, 185, 129',
-      label: TELEMETRY_TOKENS[i % TELEMETRY_TOKENS.length]
+      y: ((i + 0.5) / 28) * height,
+      speed: (2.0 + Math.random() * 2.8) * (i % 3 === 0 ? -1 : 1),
+      length: 65 + Math.random() * 120,
+      color: i % 3 === 0 ? '34, 211, 238' : '16, 185, 129',
+      deflected: false
     }));
 
-    // Matrix state (shared between section matrix-terminal and THEME 01 Matrix Rain)
-    const maxCols = 72;
+    // Matrix cipher state
+    const maxCols = 68;
     const matrixCols: MatrixColumn[] = Array.from({ length: maxCols }, (_, i) => ({
-      x: (i / maxCols) * width,
+      x: ((i + 0.5) / maxCols) * width,
       y: Math.random() * height,
-      speed: 1.5 + Math.random() * 3.2,
-      token: TELEMETRY_TOKENS[i % TELEMETRY_TOKENS.length],
-      alpha: 0.16 + Math.random() * 0.4,
-      depth: 0.55 + (i % 3) * 0.25
+      speed: 1.2 + Math.random() * 2.5,
+      alpha: 0.22 + Math.random() * 0.42,
+      depth: 0.6 + (i % 3) * 0.22,
+      length: 80 + (i % 4) * 28
     }));
 
-    // Radar-recon state
-    const radarBlips: RadarBlip[] = Array.from({ length: 16 }, (_, i) => ({
+    // Radar-recon blips
+    const radarBlips: RadarBlip[] = Array.from({ length: 14 }, () => ({
       angle: Math.random() * Math.PI * 2,
-      distRatio: 0.22 + Math.random() * 0.72,
-      label: ['IPV4', 'CF-EDGE', 'PTR-OK', 'TLS1.3', 'SYN', 'SOC-LOG'][i % 6],
+      distRatio: 0.24 + Math.random() * 0.7,
       life: Math.random()
     }));
 
     // Node-constellation state
-    const constellationNodes = Array.from({ length: 48 }, (_, i) => ({
+    const constellationNodes = Array.from({ length: 44 }, (_, i) => ({
       x: Math.random() * width,
       y: Math.random() * height,
-      vx: (Math.random() - 0.5) * 0.85,
-      vy: (Math.random() - 0.5) * 0.85,
+      vx: (Math.random() - 0.5) * 0.65,
+      vy: (Math.random() - 0.5) * 0.65,
       r: i % 4 === 0 ? 3.2 : 2,
       color: i % 3 === 0 ? '34, 211, 238' : '16, 185, 129'
     }));
 
-    // Space particles state (THEME 07)
-    const spaceParticles = Array.from({ length: 85 }, (_, i) => ({
+    // Deep space starfield (THEME 07)
+    const spaceParticles = Array.from({ length: 110 }, (_, i) => ({
       x: Math.random() * width,
       y: Math.random() * height,
-      z: 0.3 + Math.random() * 0.9,
-      r: 0.9 + Math.random() * 2.1,
-      color: i % 3 === 0 ? '34, 211, 238' : i % 5 === 0 ? '56, 189, 248' : '16, 185, 129'
-    }));
-
-    // Server rack LED state (THEME 05)
-    const serverLeds = Array.from({ length: 90 }, (_, i) => ({
-      col: i % 10,
-      row: Math.floor(i / 10),
+      z: 0.25 + Math.random() * 0.95,
+      r: 0.8 + Math.random() * 1.9,
       phase: Math.random() * Math.PI * 2,
-      color: i % 4 === 0 ? '34, 211, 238' : i % 11 === 0 ? '251, 191, 36' : '16, 185, 129'
+      color: i % 4 === 0 ? '34, 211, 238' : i % 9 === 0 ? '167, 243, 208' : '148, 163, 184'
     }));
 
     // World connections
@@ -358,13 +362,13 @@ export const CyberBackground: React.FC<CyberBackgroundProps> = ({
         from: GLOBAL_HUBS[fromIdx],
         to: GLOBAL_HUBS[toIdx],
         progress: 0,
-        speed: 0.005 + Math.random() * 0.006,
+        speed: 0.0045 + Math.random() * 0.005,
         mode: modes[Math.floor(Math.random() * modes.length)],
-        arcLift: 0.16 + Math.random() * 0.25,
-        bypassCurveOffset: (Math.random() > 0.5 ? 1 : -1) * (18 + Math.random() * 20)
+        arcLift: 0.16 + Math.random() * 0.24,
+        bypassCurveOffset: (Math.random() > 0.5 ? 1 : -1) * (16 + Math.random() * 18)
       };
     };
-    for (let i = 0; i < 28; i++) {
+    for (let i = 0; i < 24; i++) {
       const c = createConnection();
       c.progress = Math.random();
       connections.push(c);
@@ -375,7 +379,7 @@ export const CyberBackground: React.FC<CyberBackgroundProps> = ({
       configureCanvasSize();
       buildWorldMapDots();
       for (let i = 0; i < matrixCols.length; i++) {
-        matrixCols[i].x = (i / matrixCols.length) * width;
+        matrixCols[i].x = ((i + 0.5) / matrixCols.length) * width;
       }
     };
 
@@ -415,10 +419,32 @@ export const CyberBackground: React.FC<CyberBackgroundProps> = ({
     const drawWorldBypass = (animate: boolean, speedScale: number, densityRatio: number) => {
       const sweepPos = scanX - 130;
 
+      // Subtle latitude/longitude graticule arcs
+      ctx.save();
+      ctx.strokeStyle = 'rgba(31, 41, 55, 0.42)';
+      ctx.lineWidth = 0.7;
+      for (let lat = -40; lat <= 60; lat += 25) {
+        const left = project(-175, lat);
+        const right = project(175, lat);
+        ctx.beginPath();
+        ctx.moveTo(left.x, left.y);
+        ctx.lineTo(right.x, right.y);
+        ctx.stroke();
+      }
+      for (let lon = -150; lon <= 150; lon += 50) {
+        const top = project(lon, 80);
+        const bottom = project(lon, -56);
+        ctx.beginPath();
+        ctx.moveTo(top.x, top.y);
+        ctx.lineTo(bottom.x, bottom.y);
+        ctx.stroke();
+      }
+      ctx.restore();
+
       if (animate) {
         const beamGrad = ctx.createLinearGradient(sweepPos - 140, 0, sweepPos + 20, 0);
         beamGrad.addColorStop(0, 'rgba(16, 185, 129, 0)');
-        beamGrad.addColorStop(0.85, 'rgba(16, 185, 129, 0.06)');
+        beamGrad.addColorStop(0.85, 'rgba(16, 185, 129, 0.05)');
         beamGrad.addColorStop(1, 'rgba(34, 211, 238, 0.14)');
         ctx.fillStyle = beamGrad;
         ctx.fillRect(sweepPos - 140, 0, 160, height);
@@ -426,39 +452,40 @@ export const CyberBackground: React.FC<CyberBackgroundProps> = ({
 
       for (let i = 0; i < mapDots.length; i++) {
         const dot = mapDots[i];
-        let alpha = 0.16 + (animate ? Math.sin(clock * 0.8 + dot.phase) * 0.03 : 0);
-        let radius = 1.2;
+        let alpha = 0.2 + (animate ? Math.sin(clock * 0.7 + dot.phase) * 0.04 : 0);
+        let radius = 1.35;
         let highlighted = false;
 
         if (animate) {
           const sweepDist = Math.abs(dot.x - sweepPos);
-          if (sweepDist < 90) {
-            const boost = 1 - sweepDist / 90;
-            alpha += boost * 0.32;
-            radius += boost * 0.6;
+          if (sweepDist < 95) {
+            const boost = 1 - sweepDist / 95;
+            alpha += boost * 0.35;
+            radius += boost * 0.55;
             highlighted = true;
           }
         }
         if (pointer.active) {
           const d = Math.hypot(dot.x - pointer.x, dot.y - pointer.y);
-          if (d < 150) {
-            const boost = 1 - d / 150;
-            alpha += boost * 0.35;
-            radius += boost * 0.65;
+          if (d < 160) {
+            const boost = 1 - d / 160;
+            alpha += boost * 0.42;
+            radius += boost * 0.7;
             highlighted = true;
           }
         }
 
         ctx.fillStyle = highlighted
-          ? `rgba(16, 185, 129, ${Math.min(alpha, 0.72)})`
+          ? `rgba(16, 185, 129, ${Math.min(alpha, 0.82)})`
           : `rgba(148, 163, 184, ${alpha})`;
         ctx.beginPath();
         ctx.arc(dot.x, dot.y, radius, 0, Math.PI * 2);
         ctx.fill();
       }
 
+      // Coastal outline glow
       ctx.save();
-      ctx.strokeStyle = 'rgba(16, 185, 129, 0.12)';
+      ctx.strokeStyle = 'rgba(16, 185, 129, 0.16)';
       ctx.lineWidth = 0.9;
       for (let p = 0; p < CONTINENT_POLYGONS.length; p++) {
         const poly = CONTINENT_POLYGONS[p];
@@ -489,9 +516,9 @@ export const CyberBackground: React.FC<CyberBackgroundProps> = ({
               x: p1.x,
               y: p1.y,
               radius: 3,
-              maxRadius: conn.mode === 'bypass' ? 28 : 22,
+              maxRadius: conn.mode === 'bypass' ? 30 : 24,
               alpha: 0.72,
-              color: conn.mode === 'bypass' ? '34, 211, 238' : conn.mode === 'origin' ? '16, 185, 129' : '251, 191, 36'
+              color: conn.mode === 'bypass' ? '34, 211, 238' : '16, 185, 129'
             });
           }
           if (conn.progress >= 1.05) {
@@ -502,10 +529,8 @@ export const CyberBackground: React.FC<CyberBackgroundProps> = ({
 
         ctx.strokeStyle =
           conn.mode === 'bypass'
-            ? 'rgba(34, 211, 238, 0.10)'
-            : conn.mode === 'origin'
-              ? 'rgba(16, 185, 129, 0.12)'
-              : 'rgba(251, 191, 36, 0.08)';
+            ? 'rgba(34, 211, 238, 0.12)'
+            : 'rgba(16, 185, 129, 0.14)';
         ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.moveTo(p0.x, p0.y);
@@ -513,7 +538,7 @@ export const CyberBackground: React.FC<CyberBackgroundProps> = ({
         ctx.stroke();
 
         const headT = Math.min(conn.progress, 1);
-        const tailT = Math.max(0, headT - 0.3);
+        const tailT = Math.max(0, headT - 0.32);
         ctx.beginPath();
         for (let s = 0; s <= 14; s++) {
           const t = tailT + ((headT - tailT) * s) / 14;
@@ -523,22 +548,15 @@ export const CyberBackground: React.FC<CyberBackgroundProps> = ({
         }
         ctx.strokeStyle =
           conn.mode === 'bypass'
-            ? 'rgba(34, 211, 238, 0.72)'
-            : conn.mode === 'origin'
-              ? 'rgba(16, 185, 129, 0.82)'
-              : 'rgba(251, 191, 36, 0.62)';
+            ? 'rgba(34, 211, 238, 0.8)'
+            : 'rgba(16, 185, 129, 0.85)';
         ctx.lineWidth = 2;
         ctx.stroke();
 
         const headPt = getQuadPoint(p0.x, p0.y, midX, midY, p1.x, p1.y, headT);
-        ctx.fillStyle =
-          conn.mode === 'bypass'
-            ? 'rgba(165, 243, 252, 1)'
-            : conn.mode === 'origin'
-              ? 'rgba(110, 231, 183, 1)'
-              : 'rgba(253, 230, 138, 1)';
+        ctx.fillStyle = conn.mode === 'bypass' ? 'rgba(165, 243, 252, 0.95)' : 'rgba(167, 243, 208, 0.95)';
         ctx.beginPath();
-        ctx.arc(headPt.x, headPt.y, 2.7, 0, Math.PI * 2);
+        ctx.arc(headPt.x, headPt.y, 2.6, 0, Math.PI * 2);
         ctx.fill();
       }
 
@@ -565,14 +583,14 @@ export const CyberBackground: React.FC<CyberBackgroundProps> = ({
         if (hub.isOriginTarget) {
           ctx.save();
           ctx.translate(pt.x, pt.y);
-          ctx.rotate(clock * 0.5 + h);
+          ctx.rotate(clock * 0.45 + h);
           ctx.setLineDash([5, 4]);
-          ctx.strokeStyle = 'rgba(16, 185, 129, 0.44)';
+          ctx.strokeStyle = 'rgba(16, 185, 129, 0.48)';
           ctx.lineWidth = 1.2;
           ctx.beginPath();
           ctx.arc(0, 0, 14, 0, Math.PI * 2);
           ctx.stroke();
-          ctx.rotate(-clock * 1.1);
+          ctx.rotate(-clock * 0.95);
           ctx.setLineDash([8, 10]);
           ctx.strokeStyle = 'rgba(34, 211, 238, 0.38)';
           ctx.beginPath();
@@ -580,53 +598,59 @@ export const CyberBackground: React.FC<CyberBackgroundProps> = ({
           ctx.stroke();
           ctx.restore();
         }
-        ctx.fillStyle = hub.isOriginTarget ? 'rgba(16, 185, 129, 0.92)' : 'rgba(34, 211, 238, 0.75)';
+        ctx.fillStyle = hub.isOriginTarget ? 'rgba(16, 185, 129, 0.95)' : 'rgba(34, 211, 238, 0.75)';
         ctx.beginPath();
-        ctx.arc(pt.x, pt.y, hub.isOriginTarget ? 3.4 : 2.4, 0, Math.PI * 2);
+        ctx.arc(pt.x, pt.y, hub.isOriginTarget ? 3.4 : 2.3, 0, Math.PI * 2);
         ctx.fill();
-        ctx.font = '10px "JetBrains Mono", monospace';
-        ctx.fillStyle = hub.isOriginTarget ? 'rgba(16, 185, 129, 0.5)' : 'rgba(148, 163, 184, 0.35)';
-        ctx.fillText(hub.name, pt.x + 8, pt.y + 3);
       }
     };
 
     const drawRadarRecon = (animate: boolean, accent: string, densityRatio: number) => {
       const cx = width * 0.5;
-      const cy = height * 0.52;
-      const maxR = Math.min(width, height) * 0.44;
+      const cy = height * 0.5;
+      const maxR = Math.min(width, height) * 0.43;
 
       ctx.save();
       for (let r = 1; r <= 5; r++) {
         const rad = (maxR / 5) * r;
-        ctx.strokeStyle = r % 2 === 0 ? 'rgba(34, 211, 238, 0.16)' : `rgba(${accent}, 0.18)`;
+        ctx.strokeStyle = r % 2 === 0 ? 'rgba(34, 211, 238, 0.15)' : `rgba(${accent}, 0.18)`;
         ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.arc(cx, cy, rad, 0, Math.PI * 2);
         ctx.stroke();
       }
 
-      for (let a = 0; a < 12; a++) {
-        const ang = (a / 12) * Math.PI * 2;
-        ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+      // Precision azimuth degree ticks on outer ring
+      for (let deg = 0; deg < 72; deg++) {
+        const ang = (deg / 72) * Math.PI * 2;
+        const inner = deg % 6 === 0 ? maxR - 10 : maxR - 4;
+        ctx.strokeStyle = deg % 6 === 0 ? `rgba(${accent}, 0.3)` : 'rgba(148, 163, 184, 0.12)';
         ctx.beginPath();
-        ctx.moveTo(cx, cy);
+        ctx.moveTo(cx + Math.cos(ang) * inner, cy + Math.sin(ang) * inner);
         ctx.lineTo(cx + Math.cos(ang) * maxR, cy + Math.sin(ang) * maxR);
         ctx.stroke();
       }
 
-      const sweepAngle = clock * 0.75;
+      const sweepAngle = clock * 0.65;
       ctx.beginPath();
       ctx.moveTo(cx, cy);
-      ctx.arc(cx, cy, maxR, sweepAngle, sweepAngle + 0.65);
+      ctx.arc(cx, cy, maxR, sweepAngle - 0.65, sweepAngle);
       ctx.closePath();
       const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, maxR);
       grad.addColorStop(0, `rgba(${accent}, 0.24)`);
-      grad.addColorStop(1, 'rgba(34, 211, 238, 0.04)');
+      grad.addColorStop(1, 'rgba(34, 211, 238, 0.03)');
       ctx.fillStyle = grad;
       ctx.fill();
 
+      // Leading edge beam
+      ctx.strokeStyle = `rgba(${accent}, 0.55)`;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + Math.cos(sweepAngle) * maxR, cy + Math.sin(sweepAngle) * maxR);
+      ctx.stroke();
+
       const blipCount = Math.max(4, Math.round(radarBlips.length * densityRatio));
-      ctx.font = '10px "JetBrains Mono", monospace';
       for (let i = 0; i < blipCount; i++) {
         const blip = radarBlips[i];
         const bx = cx + Math.cos(blip.angle) * (blip.distRatio * maxR);
@@ -634,43 +658,39 @@ export const CyberBackground: React.FC<CyberBackgroundProps> = ({
 
         if (animate) {
           const diff = Math.abs((((sweepAngle - blip.angle) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2));
-          if (diff < 0.25) blip.life = 1;
-          else blip.life = Math.max(0.18, blip.life * 0.985);
+          if (diff < 0.22) blip.life = 1;
+          else blip.life = Math.max(0.16, blip.life * 0.985);
         }
 
         ctx.fillStyle = `rgba(34, 211, 238, ${blip.life * 0.85})`;
         ctx.beginPath();
-        ctx.arc(bx, by, 3, 0, Math.PI * 2);
+        ctx.arc(bx, by, 2.8, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.strokeStyle = `rgba(${accent}, ${blip.life * 0.45})`;
+        ctx.strokeStyle = `rgba(${accent}, ${blip.life * 0.48})`;
         ctx.beginPath();
-        ctx.arc(bx, by, 8 + (1 - blip.life) * 12, 0, Math.PI * 2);
+        ctx.arc(bx, by, 7 + (1 - blip.life) * 14, 0, Math.PI * 2);
         ctx.stroke();
-
-        ctx.fillStyle = `rgba(${accent}, ${blip.life * 0.7})`;
-        ctx.fillText(blip.label, bx + 10, by + 3);
       }
       ctx.restore();
     };
 
     const drawPacketStorm = (animate: boolean, speedScale: number, densityRatio: number, withBarrier = false) => {
       ctx.save();
-      ctx.font = '10px "JetBrains Mono", monospace';
       const count = Math.max(8, Math.round(packetLanes.length * densityRatio));
       const barrierX = width * 0.5;
 
       if (withBarrier) {
-        const shieldGrad = ctx.createLinearGradient(barrierX - 24, 0, barrierX + 24, 0);
+        const shieldGrad = ctx.createLinearGradient(barrierX - 36, 0, barrierX + 36, 0);
         shieldGrad.addColorStop(0, 'rgba(34, 211, 238, 0)');
-        shieldGrad.addColorStop(0.5, 'rgba(34, 211, 238, 0.26)');
+        shieldGrad.addColorStop(0.5, 'rgba(34, 211, 238, 0.2)');
         shieldGrad.addColorStop(1, 'rgba(16, 185, 129, 0)');
         ctx.fillStyle = shieldGrad;
-        ctx.fillRect(barrierX - 24, 0, 48, height);
+        ctx.fillRect(barrierX - 36, 0, 72, height);
 
-        ctx.strokeStyle = 'rgba(34, 211, 238, 0.45)';
-        ctx.lineWidth = 1.5;
-        ctx.setLineDash([10, 6]);
+        ctx.strokeStyle = 'rgba(34, 211, 238, 0.42)';
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([10, 8]);
         ctx.beginPath();
         ctx.moveTo(barrierX, 0);
         ctx.lineTo(barrierX, height);
@@ -688,18 +708,12 @@ export const CyberBackground: React.FC<CyberBackgroundProps> = ({
 
         const dir = pkt.speed > 0 ? -1 : 1;
         const grad = ctx.createLinearGradient(pkt.x, pkt.y, pkt.x + dir * pkt.length, pkt.y);
-        grad.addColorStop(0, `rgba(${pkt.color}, 0.85)`);
+        grad.addColorStop(0, `rgba(${pkt.color}, 0.82)`);
+        grad.addColorStop(0.55, `rgba(${pkt.color}, 0.25)`);
         grad.addColorStop(1, `rgba(${pkt.color}, 0)`);
 
-        ctx.strokeStyle = 'rgba(31, 31, 35, 0.45)';
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(0, pkt.y);
-        ctx.lineTo(width, pkt.y);
-        ctx.stroke();
-
         ctx.strokeStyle = grad;
-        ctx.lineWidth = 2;
+        ctx.lineWidth = 1.8;
         ctx.beginPath();
         ctx.moveTo(pkt.x, pkt.y);
         ctx.lineTo(pkt.x + dir * pkt.length, pkt.y);
@@ -707,12 +721,15 @@ export const CyberBackground: React.FC<CyberBackgroundProps> = ({
 
         ctx.fillStyle = `rgba(${pkt.color}, 0.95)`;
         ctx.beginPath();
-        ctx.arc(pkt.x, pkt.y, 2.5, 0, Math.PI * 2);
+        ctx.arc(pkt.x, pkt.y, 2.2, 0, Math.PI * 2);
         ctx.fill();
 
-        if (i % 2 === 0) {
-          ctx.fillStyle = `rgba(${pkt.color}, 0.4)`;
-          ctx.fillText(pkt.label, pkt.x + 8, pkt.y - 6);
+        if (withBarrier && Math.abs(pkt.x - barrierX) < 12) {
+          ctx.strokeStyle = 'rgba(16, 185, 129, 0.55)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.arc(barrierX, pkt.y, 9, 0, Math.PI * 2);
+          ctx.stroke();
         }
       }
       ctx.restore();
@@ -720,25 +737,24 @@ export const CyberBackground: React.FC<CyberBackgroundProps> = ({
 
     const drawMatrixRain = (animate: boolean, speedScale: number, densityRatio: number, classicGlyphs: boolean) => {
       ctx.save();
-      const count = Math.max(12, Math.round(matrixCols.length * Math.max(0.35, densityRatio)));
+      const count = Math.max(14, Math.round(matrixCols.length * Math.max(0.35, densityRatio)));
       for (let i = 0; i < count; i++) {
         const col = matrixCols[i];
         if (animate) {
           col.y += col.speed * col.depth * speedScale;
-          if (col.y > height + 60) {
-            col.y = -40;
-            col.token = TELEMETRY_TOKENS[Math.floor(Math.random() * TELEMETRY_TOKENS.length)];
+          if (col.y > height + col.length) {
+            col.y = -20;
           }
         }
 
-        const tailLen = classicGlyphs ? 130 : 90;
-        const grad = ctx.createLinearGradient(col.x, col.y - tailLen, col.x, col.y);
+        const grad = ctx.createLinearGradient(col.x, col.y - col.length, col.x, col.y);
         grad.addColorStop(0, 'rgba(16, 185, 129, 0)');
-        grad.addColorStop(1, `rgba(16, 185, 129, ${Math.min(col.alpha * 1.4, 0.72)})`);
+        grad.addColorStop(0.75, `rgba(16, 185, 129, ${Math.min(col.alpha * 1.15, 0.55)})`);
+        grad.addColorStop(1, 'rgba(110, 231, 183, 0.85)');
         ctx.strokeStyle = grad;
         ctx.lineWidth = 1.2 * col.depth;
         ctx.beginPath();
-        ctx.moveTo(col.x, col.y - tailLen);
+        ctx.moveTo(col.x, col.y - col.length);
         ctx.lineTo(col.x, col.y);
         ctx.stroke();
 
@@ -747,18 +763,14 @@ export const CyberBackground: React.FC<CyberBackgroundProps> = ({
           for (let g = 0; g < 6; g++) {
             const gy = col.y - g * 16;
             if (gy < -10 || gy > height + 20) continue;
-            const ch = MATRIX_GLYPHS[(i + g + Math.floor(clock * 4)) % MATRIX_GLYPHS.length];
-            ctx.fillStyle = g === 0 ? 'rgba(167, 243, 208, 0.92)' : `rgba(16, 185, 129, ${Math.max(0.12, 0.58 - g * 0.09)})`;
+            const ch = MATRIX_GLYPHS[(i * 3 + g + Math.floor(clock * 4)) % MATRIX_GLYPHS.length];
+            ctx.fillStyle = g === 0 ? 'rgba(209, 250, 229, 0.92)' : `rgba(16, 185, 129, ${Math.max(0.1, 0.55 - g * 0.08)})`;
             ctx.fillText(ch, col.x - 4, gy);
           }
         } else {
-          ctx.font = '11px "JetBrains Mono", monospace';
-          ctx.fillStyle = `rgba(16, 185, 129, ${Math.min(col.alpha * 2, 0.58)})`;
-          ctx.fillText(col.token, col.x - 20, col.y + 12);
-
-          ctx.fillStyle = 'rgba(34, 211, 238, 0.55)';
+          ctx.fillStyle = i % 3 === 0 ? 'rgba(34, 211, 238, 0.8)' : 'rgba(167, 243, 208, 0.82)';
           ctx.beginPath();
-          ctx.arc(col.x, col.y, 2.2, 0, Math.PI * 2);
+          ctx.arc(col.x, col.y, 1.8 * col.depth, 0, Math.PI * 2);
           ctx.fill();
         }
       }
@@ -768,107 +780,198 @@ export const CyberBackground: React.FC<CyberBackgroundProps> = ({
     const drawTerminalWorld = (animate: boolean, speedScale: number, densityRatio: number) => {
       ctx.save();
       ctx.font = '11px "JetBrains Mono", monospace';
-      const rows = Math.max(8, Math.round(16 * Math.max(0.4, densityRatio)));
+      const rows = Math.max(8, Math.round(14 * Math.max(0.45, densityRatio)));
       const stepY = height / rows;
 
       for (let r = 0; r < rows; r++) {
         const y = (r + 0.5) * stepY;
-        const drift = animate ? ((clock * 28 * speedScale * (r % 2 === 0 ? 1 : 0.65)) % (width + 320)) : (r * 95) % width;
-        const line = TERMINAL_STREAM_LINES[r % TERMINAL_STREAM_LINES.length];
+        const speed = (r % 2 === 0 ? 1 : 0.7) * 24 * speedScale;
+        const offset = animate ? (clock * speed + r * 140) % (width + 380) : (r * 130) % width;
+        const x = offset - 220;
+        const codeText = TERMINAL_STREAM_CODES[r % TERMINAL_STREAM_CODES.length];
 
-        ctx.strokeStyle = 'rgba(16, 185, 129, 0.08)';
+        ctx.strokeStyle = 'rgba(16, 185, 129, 0.06)';
+        ctx.lineWidth = 1;
         ctx.beginPath();
-        ctx.moveTo(0, y + 8);
-        ctx.lineTo(width, y + 8);
+        ctx.moveTo(0, y + 7);
+        ctx.lineTo(width, y + 7);
         ctx.stroke();
 
-        ctx.fillStyle = r % 3 === 0 ? 'rgba(110, 231, 183, 0.42)' : 'rgba(16, 185, 129, 0.28)';
-        ctx.fillText(line, (drift - 240 + r * 110) % (width + 120) - 80, y);
+        ctx.fillStyle = r % 3 === 0 ? 'rgba(34, 211, 238, 0.28)' : 'rgba(16, 185, 129, 0.25)';
+        ctx.fillText(codeText, x, y);
       }
       ctx.restore();
     };
 
     const drawCyberpunkCity = (animate: boolean, speedScale: number, densityRatio: number) => {
       ctx.save();
-      // Horizon perspective grid
       const horizonY = height * 0.62;
       const vpX = width * 0.5;
-      ctx.strokeStyle = 'rgba(168, 85, 247, 0.22)';
-      ctx.lineWidth = 1;
 
-      for (let i = -10; i <= 10; i++) {
-        ctx.beginPath();
-        ctx.moveTo(vpX + i * 32, horizonY);
-        ctx.lineTo(vpX + i * 180, height);
-        ctx.stroke();
+      // Subtle atmospheric horizon glow
+      const horizonGlow = ctx.createRadialGradient(vpX, horizonY, 10, vpX, horizonY, width * 0.55);
+      horizonGlow.addColorStop(0, 'rgba(34, 211, 238, 0.18)');
+      horizonGlow.addColorStop(0.45, 'rgba(99, 102, 241, 0.09)');
+      horizonGlow.addColorStop(1, 'rgba(5, 5, 5, 0)');
+      ctx.fillStyle = horizonGlow;
+      ctx.fillRect(0, horizonY - 260, width, 340);
+
+      // Minimalist architectural skyline silhouettes
+      const towerCount = Math.max(12, Math.round(width / 72));
+      const towerW = width / towerCount;
+      for (let b = 0; b < towerCount; b++) {
+        const seed = ((b * 73 + 19) % 100) / 100;
+        const towerH = 65 + seed * 155;
+        const tx = b * towerW + 4;
+        const ty = horizonY - towerH;
+        const w = towerW - 8;
+
+        ctx.fillStyle = 'rgba(10, 12, 18, 0.85)';
+        ctx.fillRect(tx, ty, w, towerH);
+        ctx.strokeStyle = b % 2 === 0 ? 'rgba(34, 211, 238, 0.22)' : 'rgba(16, 185, 129, 0.18)';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(tx, ty, w, towerH);
+
+        // Subtle lit micro-windows
+        ctx.fillStyle = b % 3 === 0 ? 'rgba(34, 211, 238, 0.35)' : 'rgba(16, 185, 129, 0.28)';
+        for (let wy = ty + 10; wy < horizonY - 10; wy += 14) {
+          for (let wx = tx + 6; wx < tx + w - 8; wx += 10) {
+            if (((wx + wy + b) % 5) === 0) {
+              ctx.fillRect(wx, wy, 3, 2);
+            }
+          }
+        }
       }
 
+      // Perspective synth grid below horizon
+      ctx.strokeStyle = 'rgba(34, 211, 238, 0.16)';
+      ctx.lineWidth = 1;
+      for (let i = -12; i <= 12; i++) {
+        ctx.beginPath();
+        ctx.moveTo(vpX + i * 28, horizonY);
+        ctx.lineTo(vpX + i * 190, height);
+        ctx.stroke();
+      }
       for (let h = 1; h <= 8; h++) {
         const t = ((h / 8) + (animate ? (clock * 0.12 * speedScale) % (1 / 8) : 0));
-        const y = horizonY + Math.pow(t, 1.7) * (height - horizonY);
-        ctx.strokeStyle = 'rgba(34, 211, 238, 0.18)';
+        const y = horizonY + Math.pow(t, 1.75) * (height - horizonY);
+        ctx.strokeStyle = `rgba(16, 185, 129, ${0.08 + t * 0.18})`;
         ctx.beginPath();
         ctx.moveTo(0, y);
         ctx.lineTo(width, y);
         ctx.stroke();
       }
 
-      // Diagonal neon rain streaks
-      const streakCount = Math.max(10, Math.round(matrixCols.length * 0.65 * densityRatio));
-      for (let i = 0; i < streakCount; i++) {
+      // Gentle ambient rain motes
+      const rainCount = Math.max(8, Math.round(matrixCols.length * 0.4 * densityRatio));
+      for (let i = 0; i < rainCount; i++) {
         const col = matrixCols[i];
         if (animate) {
-          col.y += col.speed * 1.45 * speedScale;
-          if (col.y > height + 40) col.y = -40;
+          col.y += col.speed * 1.2 * speedScale;
+          if (col.y > horizonY) col.y = -20;
         }
-        ctx.strokeStyle = i % 2 === 0 ? 'rgba(34, 211, 238, 0.28)' : 'rgba(168, 85, 247, 0.26)';
-        ctx.lineWidth = 1.2;
-        ctx.beginPath();
-        ctx.moveTo(col.x, col.y - 34);
-        ctx.lineTo(col.x - 4, col.y);
-        ctx.stroke();
+        ctx.fillStyle = i % 2 === 0 ? 'rgba(34, 211, 238, 0.35)' : 'rgba(167, 243, 208, 0.25)';
+        ctx.fillRect(col.x, col.y, 1.2, 10);
       }
       ctx.restore();
     };
 
     const drawServerRoom = (animate: boolean, densityRatio: number) => {
       ctx.save();
-      const racks = 10;
-      const rackWidth = width / racks;
-      const ledCount = Math.max(20, Math.round(serverLeds.length * densityRatio));
+      const vpX = width * 0.5;
+      const vpY = height * 0.42;
 
-      for (let c = 0; c < racks; c++) {
-        ctx.strokeStyle = 'rgba(16, 185, 129, 0.08)';
-        ctx.lineWidth = 1;
-        ctx.strokeRect(c * rackWidth + 14, 30, rackWidth - 28, height - 60);
+      // Perspective data-center aisle lines
+      ctx.strokeStyle = 'rgba(16, 185, 129, 0.14)';
+      ctx.lineWidth = 1;
+      for (let corner = 0; corner < 4; corner++) {
+        const x = corner % 2 === 0 ? 0 : width;
+        const y = corner < 2 ? 0 : height;
+        ctx.beginPath();
+        ctx.moveTo(vpX, vpY);
+        ctx.lineTo(x, y);
+        ctx.stroke();
       }
 
-      for (let i = 0; i < ledCount; i++) {
-        const led = serverLeds[i];
-        const x = led.col * rackWidth + rackWidth * 0.28 + ((i % 3) * 16);
-        const y = 70 + led.row * ((height - 140) / 9);
-        const pulse = animate ? 0.35 + 0.55 * Math.max(0, Math.sin(clock * 2.4 + led.phase)) : 0.55;
+      // Depth bays receding into vanishing corridor
+      const depthSteps = 6;
+      for (let d = 1; d <= depthSteps; d++) {
+        const scale = d / depthSteps;
+        const rackW = width * 0.32 * scale;
+        const rackH = height * 0.68 * scale;
+        const yTop = vpY - rackH * 0.48;
 
-        ctx.fillStyle = `rgba(${led.color}, ${pulse})`;
-        ctx.fillRect(x, y, 6, 3);
+        // Left & right symmetric server rack frames
+        const leftX = vpX - rackW * 1.45;
+        const rightX = vpX + rackW * 0.45;
+
+        ctx.strokeStyle = `rgba(34, 211, 238, ${0.06 + scale * 0.14})`;
+        ctx.strokeRect(leftX, yTop, rackW * 0.48, rackH);
+        ctx.strokeRect(rightX, yTop, rackW * 0.48, rackH);
+
+        // LED blade telemetry strips
+        const blades = Math.max(4, Math.round(10 * densityRatio));
+        for (let b = 0; b < blades; b++) {
+          const by = yTop + ((b + 0.5) / blades) * rackH;
+          const pulse = animate ? 0.25 + 0.65 * Math.max(0, Math.sin(clock * 2.2 + d * 0.9 + b)) : 0.45;
+          ctx.fillStyle = b % 3 === 0 ? `rgba(34, 211, 238, ${pulse})` : `rgba(16, 185, 129, ${pulse})`;
+          ctx.fillRect(leftX + 6 * scale, by, Math.max(3, 18 * scale), Math.max(1.5, 2.5 * scale));
+          ctx.fillRect(rightX + rackW * 0.48 - 24 * scale, by, Math.max(3, 18 * scale), Math.max(1.5, 2.5 * scale));
+        }
+      }
+      ctx.restore();
+    };
+
+    const drawChronoOrbit = (animate: boolean) => {
+      const cx = width * 0.5;
+      const cy = height * 0.5;
+      const baseR = Math.min(width, height) * 0.42;
+
+      ctx.save();
+      for (let ring = 1; ring <= 4; ring++) {
+        const rad = (baseR / 4) * ring;
+        const speed = (ring % 2 === 0 ? -1 : 1) * (0.24 + ring * 0.07);
+        const startAng = animate ? clock * speed : 0;
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(startAng);
+        ctx.setLineDash(ring % 2 === 0 ? [14, 18] : [5, 12]);
+        ctx.strokeStyle = ring % 2 === 0 ? 'rgba(34, 211, 238, 0.18)' : 'rgba(16, 185, 129, 0.22)';
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.arc(0, 0, rad, 0, Math.PI * 2);
+        ctx.stroke();
+
+        const nodeX = Math.cos(ring * 1.4) * rad;
+        const nodeY = Math.sin(ring * 1.4) * rad;
+        ctx.fillStyle = ring % 2 === 0 ? 'rgba(34, 211, 238, 0.85)' : 'rgba(16, 185, 129, 0.9)';
+        ctx.beginPath();
+        ctx.arc(nodeX, nodeY, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
       }
       ctx.restore();
     };
 
     const drawDeepSpace = (animate: boolean, speedScale: number, densityRatio: number) => {
       ctx.save();
-      const count = Math.max(18, Math.round(spaceParticles.length * densityRatio));
+      const count = Math.max(24, Math.round(spaceParticles.length * densityRatio));
+      const parallaxX = pointer.active ? (pointer.x - width * 0.5) * 0.015 : 0;
+      const parallaxY = pointer.active ? (pointer.y - height * 0.5) * 0.015 : 0;
+
       for (let i = 0; i < count; i++) {
         const p = spaceParticles[i];
         if (animate) {
-          p.x += 0.35 * p.z * speedScale;
-          p.y -= 0.14 * p.z * speedScale;
+          p.x += 0.28 * p.z * speedScale;
+          p.y -= 0.1 * p.z * speedScale;
           if (p.x > width + 10) p.x = -10;
           if (p.y < -10) p.y = height + 10;
         }
-        ctx.fillStyle = `rgba(${p.color}, ${0.28 + p.z * 0.5})`;
+        const twinkle = animate ? 0.6 + 0.4 * Math.sin(clock * 1.8 + p.phase) : 0.8;
+        ctx.fillStyle = `rgba(${p.color}, ${(0.25 + p.z * 0.48) * twinkle})`;
         ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.arc(p.x - parallaxX * p.z, p.y - parallaxY * p.z, p.r, 0, Math.PI * 2);
         ctx.fill();
       }
 
@@ -878,7 +981,7 @@ export const CyberBackground: React.FC<CyberBackgroundProps> = ({
 
     const drawShieldLattice = (animate: boolean) => {
       ctx.save();
-      const hexR = 54;
+      const hexR = 56;
       const dx = hexR * 1.75;
       const dy = hexR * 1.5;
       const cols = Math.ceil(width / dx) + 2;
@@ -888,10 +991,16 @@ export const CyberBackground: React.FC<CyberBackgroundProps> = ({
         for (let c = 0; c < cols; c++) {
           const cx = c * dx + (r % 2 === 1 ? dx * 0.5 : 0);
           const cy = r * dy;
-          const wave = animate ? Math.sin(clock * 1.4 - cx * 0.006 - cy * 0.006) : 0;
+          const wave = animate ? Math.sin(clock * 1.15 - cx * 0.0055 - cy * 0.0055) : 0;
           const intensity = Math.max(0, wave);
 
-          ctx.strokeStyle = `rgba(16, 185, 129, ${0.06 + intensity * 0.18})`;
+          let cursorBoost = 0;
+          if (pointer.active) {
+            const d = Math.hypot(cx - pointer.x, cy - pointer.y);
+            if (d < 190) cursorBoost = (1 - d / 190) * 0.35;
+          }
+
+          ctx.strokeStyle = `rgba(16, 185, 129, ${0.055 + intensity * 0.16 + cursorBoost})`;
           ctx.lineWidth = 1;
           ctx.beginPath();
           for (let k = 0; k < 6; k++) {
@@ -904,8 +1013,8 @@ export const CyberBackground: React.FC<CyberBackgroundProps> = ({
           ctx.closePath();
           ctx.stroke();
 
-          if (intensity > 0.72) {
-            ctx.fillStyle = `rgba(34, 211, 238, ${(intensity - 0.72) * 0.9})`;
+          if (intensity > 0.78 || cursorBoost > 0.2) {
+            ctx.fillStyle = `rgba(34, 211, 238, ${Math.max((intensity - 0.78) * 1.1, cursorBoost)})`;
             ctx.beginPath();
             ctx.arc(cx, cy, 2, 0, Math.PI * 2);
             ctx.fill();
@@ -915,45 +1024,13 @@ export const CyberBackground: React.FC<CyberBackgroundProps> = ({
       ctx.restore();
     };
 
-    const drawChronoOrbit = (animate: boolean) => {
-      const cx = width * 0.5;
-      const cy = height * 0.52;
-      const baseR = Math.min(width, height) * 0.42;
-
-      ctx.save();
-      for (let ring = 1; ring <= 4; ring++) {
-        const rad = (baseR / 4) * ring;
-        const speed = (ring % 2 === 0 ? -1 : 1) * (0.28 + ring * 0.08);
-        const startAng = animate ? clock * speed : 0;
-
-        ctx.save();
-        ctx.translate(cx, cy);
-        ctx.rotate(startAng);
-        ctx.setLineDash(ring % 2 === 0 ? [12, 16] : [4, 10]);
-        ctx.strokeStyle = ring % 2 === 0 ? 'rgba(34, 211, 238, 0.16)' : 'rgba(16, 185, 129, 0.2)';
-        ctx.lineWidth = 1.3;
-        ctx.beginPath();
-        ctx.arc(0, 0, rad, 0, Math.PI * 2);
-        ctx.stroke();
-
-        const nodeX = Math.cos(ring * 1.4) * rad;
-        const nodeY = Math.sin(ring * 1.4) * rad;
-        ctx.fillStyle = ring % 2 === 0 ? 'rgba(34, 211, 238, 0.75)' : 'rgba(16, 185, 129, 0.85)';
-        ctx.beginPath();
-        ctx.arc(nodeX, nodeY, 3, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      }
-      ctx.restore();
-    };
-
     const drawBlueprintGrid = (animate: boolean) => {
       ctx.save();
       const spacing = 84;
-      const driftX = animate ? (clock * 14) % spacing : 0;
-      const driftY = animate ? (clock * 8) % spacing : 0;
+      const driftX = animate ? (clock * 12) % spacing : 0;
+      const driftY = animate ? (clock * 7) % spacing : 0;
 
-      ctx.strokeStyle = 'rgba(16, 185, 129, 0.07)';
+      ctx.strokeStyle = 'rgba(16, 185, 129, 0.075)';
       ctx.lineWidth = 1;
       for (let x = -spacing + driftX; x < width + spacing; x += spacing) {
         ctx.beginPath();
@@ -970,7 +1047,7 @@ export const CyberBackground: React.FC<CyberBackgroundProps> = ({
 
       for (let x = -spacing + driftX; x < width + spacing; x += spacing * 2) {
         for (let y = -spacing + driftY; y < height + spacing; y += spacing * 2) {
-          ctx.strokeStyle = 'rgba(34, 211, 238, 0.18)';
+          ctx.strokeStyle = 'rgba(34, 211, 238, 0.2)';
           ctx.beginPath();
           ctx.moveTo(x - 6, y);
           ctx.lineTo(x + 6, y);
@@ -1000,8 +1077,8 @@ export const CyberBackground: React.FC<CyberBackgroundProps> = ({
         for (let j = i + 1; j < count; j++) {
           const b = constellationNodes[j];
           const dist = Math.hypot(a.x - b.x, a.y - b.y);
-          if (dist < 175) {
-            const alpha = (1 - dist / 175) * 0.24;
+          if (dist < 185) {
+            const alpha = (1 - dist / 185) * 0.28;
             ctx.strokeStyle = `rgba(16, 185, 129, ${alpha})`;
             ctx.lineWidth = 1;
             ctx.beginPath();
@@ -1012,15 +1089,15 @@ export const CyberBackground: React.FC<CyberBackgroundProps> = ({
         }
         if (pointer.active) {
           const pDist = Math.hypot(a.x - pointer.x, a.y - pointer.y);
-          if (pDist < 200) {
-            ctx.strokeStyle = `rgba(34, 211, 238, ${(1 - pDist / 200) * 0.42})`;
+          if (pDist < 210) {
+            ctx.strokeStyle = `rgba(34, 211, 238, ${(1 - pDist / 210) * 0.45})`;
             ctx.beginPath();
             ctx.moveTo(a.x, a.y);
             ctx.lineTo(pointer.x, pointer.y);
             ctx.stroke();
           }
         }
-        ctx.fillStyle = `rgba(${a.color}, 0.78)`;
+        ctx.fillStyle = `rgba(${a.color}, 0.85)`;
         ctx.beginPath();
         ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
         ctx.fill();
@@ -1028,19 +1105,12 @@ export const CyberBackground: React.FC<CyberBackgroundProps> = ({
       ctx.restore();
     };
 
-    const drawFrame = (animateInput: boolean) => {
-      const cfg = envRef.current;
-      const speedScale = Math.max(0.15, cfg.animationIntensity / 65);
-      const densityRatio = Math.max(0.15, cfg.particleDensity / 100);
-      const animate = animateInput && cfg.animationIntensity > 0;
-
-      ctx.clearRect(0, 0, width, height);
-      if (animate) {
-        clock += 0.03 * speedScale;
-        scanX = (scanX + 2.4 * speedScale) % (width + 260);
-      }
-
-      const mode = modeRef.current;
+    const renderModeLayer = (
+      mode: BackgroundAnimationMode,
+      animate: boolean,
+      speedScale: number,
+      densityRatio: number
+    ) => {
       if (mode === 'world-bypass') drawWorldBypass(animate, speedScale, densityRatio);
       else if (mode === 'chrono-orbit') drawChronoOrbit(animate);
       else if (mode === 'radar-recon') drawRadarRecon(animate, '16, 185, 129', densityRatio);
@@ -1056,16 +1126,46 @@ export const CyberBackground: React.FC<CyberBackgroundProps> = ({
       else if (mode === 'theme-space') drawDeepSpace(animate, speedScale, densityRatio);
       else if (mode === 'theme-terminal') drawTerminalWorld(animate, speedScale, densityRatio);
       else drawShieldLattice(animate);
+    };
+
+    const drawFrame = (animateInput: boolean) => {
+      const cfg = envRef.current;
+      const speedScale = Math.max(0.15, cfg.animationIntensity / 65);
+      const densityRatio = Math.max(0.15, cfg.particleDensity / 100);
+      const animate = animateInput && cfg.animationIntensity > 0;
+
+      ctx.clearRect(0, 0, width, height);
+      if (animate) {
+        clock += 0.028 * speedScale;
+        scanX = (scanX + 2.3 * speedScale) % (width + 260);
+      }
+
+      if (fadeProgressRef.current < 1) {
+        fadeProgressRef.current = Math.min(1, fadeProgressRef.current + (animate ? 0.032 : 1));
+      }
+
+      const fade = fadeProgressRef.current;
+      if (fade < 1 && prevModeRef.current && prevModeRef.current !== currentModeRef.current) {
+        ctx.save();
+        ctx.globalAlpha = 1 - fade;
+        renderModeLayer(prevModeRef.current, animate, speedScale, densityRatio);
+        ctx.restore();
+      }
+
+      ctx.save();
+      ctx.globalAlpha = fade;
+      renderModeLayer(currentModeRef.current, animate, speedScale, densityRatio);
+      ctx.restore();
 
       if (animate && pointer.active) {
         ctx.save();
         ctx.translate(pointer.x, pointer.y);
-        ctx.rotate(clock * 0.8);
-        ctx.strokeStyle = 'rgba(34, 211, 238, 0.35)';
+        ctx.rotate(clock * 0.75);
+        ctx.strokeStyle = 'rgba(34, 211, 238, 0.34)';
         ctx.lineWidth = 1;
         ctx.setLineDash([6, 6]);
         ctx.beginPath();
-        ctx.arc(0, 0, 20, 0, Math.PI * 2);
+        ctx.arc(0, 0, 19, 0, Math.PI * 2);
         ctx.stroke();
         ctx.restore();
       }
@@ -1105,57 +1205,55 @@ export const CyberBackground: React.FC<CyberBackgroundProps> = ({
   }, []);
 
   const activeThemeMeta = getPlaygroundThemeMeta(envConfig.theme);
-  const brightnessFilter = (envConfig.brightness / 100).toFixed(2);
-  const blurPx = Math.round((envConfig.blurIntensity / 100) * 14);
+  const ambientGradient = getModeAmbientGradient(resolvedMode);
+  const blurPx = Math.round((envConfig.blurIntensity / 100) * 10);
 
   return (
     <div
-      className="fixed inset-0 pointer-events-none z-0 overflow-hidden transition-opacity duration-700"
+      className="fixed inset-0 pointer-events-none z-0 overflow-hidden bg-[#050505]"
       aria-hidden="true"
     >
-      {/* Active Theme Poster / Ambient Backdrop Layer (Crossfade + Brightness + Blur) */}
-      {activeThemeMeta && (
-        <div
-          className="absolute inset-0 transition-all duration-700"
-          style={{
-            opacity: envConfig.videoPlayback ? 0.34 : 0.22,
-            filter: `brightness(${brightnessFilter}) blur(${blurPx}px)`
-          }}
-        >
-          {!posterFailed[activeThemeMeta.id] ? (
-            <img
-              src={activeThemeMeta.posterImage}
-              alt=""
-              referrerPolicy="no-referrer"
-              onError={() => setPosterFailed(prev => ({ ...prev, [activeThemeMeta.id]: true }))}
-              className={`w-full h-full object-cover object-center ${envConfig.videoPlayback ? 'animate-ken-burns' : ''}`}
-            />
-          ) : (
-            <div className="w-full h-full" style={{ background: activeThemeMeta.fallbackGradient }} />
-          )}
-          <div className="absolute inset-0 bg-gradient-to-b from-[#050505]/70 via-[#050505]/55 to-[#050505]" />
-        </div>
-      )}
-
-      <div className="absolute inset-0 cyber-grid opacity-25" />
-
-      <canvas
-        ref={canvasRef}
-        className="absolute inset-0 block w-full h-full transition-opacity duration-300"
+      {/* Volumetric Obsidian Radial Lighting (replaces muddy blurred photos behind text) */}
+      <div
+        className="absolute inset-0 transition-all duration-1000"
         style={{
-          opacity: Math.min(1, Math.max(0.25, envConfig.brightness / 100))
+          background: activeThemeMeta ? `${ambientGradient}, ${activeThemeMeta.fallbackGradient}` : ambientGradient,
+          opacity: Math.min(1, Math.max(0.35, envConfig.brightness / 100))
         }}
       />
 
+      {/* Subtle Architectural Hairline Grid */}
+      <div className="absolute inset-0 cyber-grid opacity-20" />
+
+      {/* Smooth Crossfading Vector & Telemetry Canvas */}
+      <canvas
+        ref={canvasRef}
+        className="absolute inset-0 block w-full h-full transition-all duration-300"
+        style={{
+          opacity: Math.min(1, Math.max(0.3, envConfig.brightness / 100)),
+          filter: blurPx > 0 ? `blur(${blurPx}px)` : undefined
+        }}
+      />
+
+      {/* Soft Radial Vignette Framing for Typography Contrast */}
+      <div
+        className="absolute inset-0"
+        style={{
+          background:
+            'radial-gradient(circle at 50% 45%, transparent 45%, rgba(5, 5, 5, 0.65) 100%)'
+        }}
+      />
+
+      {/* Optional Playground Scanlines & CRT */}
       {envConfig.scanlinesEnabled && (
         <>
-          <div className="absolute inset-0 playground-scanlines opacity-20" />
+          <div className="absolute inset-0 playground-scanlines opacity-15" />
           <div className="absolute inset-x-0 h-px bg-gradient-to-r from-transparent via-emerald-500/25 to-transparent animate-scanline" />
         </>
       )}
 
       {envConfig.crtEnabled && (
-        <div className="absolute inset-0 playground-crt opacity-85" />
+        <div className="absolute inset-0 playground-crt opacity-80" />
       )}
     </div>
   );

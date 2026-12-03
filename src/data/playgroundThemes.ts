@@ -34,13 +34,13 @@ export interface EnvironmentConfig {
 export const DEFAULT_ENVIRONMENT_CONFIG: EnvironmentConfig = {
   theme: 'default',
   autoRandomTheme: true,
-  animationIntensity: 65,
-  brightness: 70,
-  blurIntensity: 15,
-  particleDensity: 55,
+  animationIntensity: 68,
+  brightness: 90,
+  blurIntensity: 0,
+  particleDensity: 65,
   videoPlayback: true,
   crtEnabled: false,
-  scanlinesEnabled: true,
+  scanlinesEnabled: false,
   soundEnabled: false
 };
 
