@@ -1,46 +1,29 @@
 import React, { useEffect, useRef } from 'react';
-import {
-  DEFAULT_ENVIRONMENT_CONFIG,
-  EnvironmentConfig,
-  getPlaygroundThemeMeta
-} from '../data/playgroundThemes';
 
 interface CyberBackgroundProps {
   activeSection?: string;
-  envConfig?: EnvironmentConfig;
 }
 
-interface MeshNode {
-  x: number;
-  y: number;
-  vx: number;
+interface FallingBox {
+  colRatio: number;
+  yRatio: number;
+  size: number;
   vy: number;
-  radius: number;
+  variant: 'hollow' | 'checked' | 'filled';
   tone: 'primary' | 'secondary' | 'slate';
+  baseAlpha: number;
+  pulseOffset: number;
 }
 
-function hexToRgbTuple(hex: string): string {
-  const clean = hex.replace('#', '');
-  if (clean.length !== 6) return '16, 185, 129';
-  const r = parseInt(clean.slice(0, 2), 16);
-  const g = parseInt(clean.slice(2, 4), 16);
-  const b = parseInt(clean.slice(4, 6), 16);
-  return `${r}, ${g}, ${b}`;
-}
+const CELL_SIZE = 48;
+const BOX_COUNT = 108;
+const PRIMARY_RGB = '16, 185, 129';
+const SECONDARY_RGB = '34, 211, 238';
 
 export const CyberBackground: React.FC<CyberBackgroundProps> = ({
-  activeSection = 'hero',
-  envConfig = DEFAULT_ENVIRONMENT_CONFIG
+  activeSection = 'hero'
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const configRef = useRef(envConfig);
-  configRef.current = envConfig;
-
-  const activeMeta = getPlaygroundThemeMeta(envConfig.theme);
-  const primaryRgb = hexToRgbTuple(activeMeta?.accentHex || '#10b981');
-  const secondaryRgb = hexToRgbTuple(activeMeta?.secondaryHex || '#22d3ee');
-  const bgOpacity = Math.max(0.25, Math.min(1.1, envConfig.brightness / 100));
-  const blurPx = Math.round((envConfig.blurIntensity / 100) * 6);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -54,26 +37,27 @@ export const CyberBackground: React.FC<CyberBackgroundProps> = ({
     let dpr = Math.min(window.devicePixelRatio || 1, 2);
 
     const mouse = { x: -9999, y: -9999 };
-    const nodes: MeshNode[] = [];
 
-    const createNodes = () => {
-      nodes.length = 0;
-      const densityFactor = Math.max(0.2, configRef.current.particleDensity / 65);
-      const baseCount = Math.min(64, Math.max(22, Math.floor((width * height) / 28000)));
-      const count = Math.max(10, Math.min(84, Math.round(baseCount * densityFactor)));
-      for (let i = 0; i < count; i++) {
-        const roll = i % 7;
-        const tone: MeshNode['tone'] = roll === 0 ? 'primary' : roll === 1 ? 'secondary' : 'slate';
-        nodes.push({
-          x: Math.random() * width,
-          y: Math.random() * height,
-          vx: (Math.random() - 0.5) * 0.32,
-          vy: (Math.random() - 0.5) * 0.32,
-          radius: tone === 'slate' ? 1.4 : 2.1,
-          tone
-        });
-      }
-    };
+    const boxes: FallingBox[] = Array.from({ length: BOX_COUNT }, (_, i) => {
+      const sizeRoll = i % 3;
+      const size = sizeRoll === 0 ? 16 : sizeRoll === 1 ? 22 : 28;
+      const variantRoll = i % 5;
+      const variant: FallingBox['variant'] =
+        variantRoll === 0 ? 'filled' : variantRoll <= 2 ? 'checked' : 'hollow';
+      const toneRoll = i % 7;
+      const tone: FallingBox['tone'] =
+        toneRoll === 0 ? 'primary' : toneRoll === 1 ? 'secondary' : 'slate';
+      return {
+        colRatio: Math.random(),
+        yRatio: Math.random(),
+        size,
+        vy: 0.45 + Math.random() * 0.78,
+        variant,
+        tone,
+        baseAlpha: tone === 'slate' ? 0.16 + Math.random() * 0.14 : 0.28 + Math.random() * 0.18,
+        pulseOffset: Math.random() * Math.PI * 2
+      };
+    });
 
     const resize = () => {
       width = window.innerWidth;
@@ -84,7 +68,6 @@ export const CyberBackground: React.FC<CyberBackgroundProps> = ({
       canvas.style.width = `${width}px`;
       canvas.style.height = `${height}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      createNodes();
     };
 
     const onMouseMove = (e: MouseEvent) => {
@@ -100,75 +83,116 @@ export const CyberBackground: React.FC<CyberBackgroundProps> = ({
     resize();
 
     let rafId = 0;
+    let tick = 0;
+
+    const drawRoundedBox = (x: number, y: number, s: number, r: number) => {
+      ctx.beginPath();
+      ctx.roundRect(x, y, s, s, r);
+    };
 
     const drawFrame = () => {
-      const cfg = configRef.current;
-      const meta = getPlaygroundThemeMeta(cfg.theme);
-      const pRgb = hexToRgbTuple(meta?.accentHex || '#10b981');
-      const sRgb = hexToRgbTuple(meta?.secondaryHex || '#22d3ee');
-      const speedMul = cfg.videoPlayback ? Math.max(0, cfg.animationIntensity / 68) : 0;
-
+      tick += 0.025;
       ctx.clearRect(0, 0, width, height);
 
-      if (!prefersReduced && speedMul > 0) {
-        for (const n of nodes) {
-          n.x += n.vx * speedMul;
-          n.y += n.vy * speedMul;
-          if (n.x < 0 || n.x > width) n.vx *= -1;
-          if (n.y < 0 || n.y > height) n.vy *= -1;
-        }
-      }
+      const cols = Math.max(6, Math.ceil(width / CELL_SIZE));
 
-      const linkDist = 148;
-      const mouseDist = 190;
-
-      for (let i = 0; i < nodes.length; i++) {
-        const a = nodes[i];
-
-        const mdx = mouse.x - a.x;
-        const mdy = mouse.y - a.y;
-        const mDist = Math.hypot(mdx, mdy);
-        if (mDist < mouseDist) {
-          const alpha = (1 - mDist / mouseDist) * 0.25;
-          ctx.strokeStyle = `rgba(${pRgb}, ${alpha.toFixed(3)})`;
-          ctx.lineWidth = 0.85;
-          ctx.beginPath();
-          ctx.moveTo(a.x, a.y);
-          ctx.lineTo(mouse.x, mouse.y);
-          ctx.stroke();
-        }
-
-        for (let j = i + 1; j < nodes.length; j++) {
-          const b = nodes[j];
-          const dx = a.x - b.x;
-          const dy = a.y - b.y;
-          const dist = Math.hypot(dx, dy);
-          if (dist < linkDist) {
-            const alpha = (1 - dist / linkDist) * 0.14;
-            ctx.strokeStyle =
-              a.tone === 'primary' || b.tone === 'primary'
-                ? `rgba(${pRgb}, ${(alpha * 1.15).toFixed(3)})`
-                : `rgba(148, 163, 184, ${alpha.toFixed(3)})`;
-            ctx.lineWidth = 0.7;
-            ctx.beginPath();
-            ctx.moveTo(a.x, a.y);
-            ctx.lineTo(b.x, b.y);
-            ctx.stroke();
+      // Subtle interactive grid cell highlight under mouse cursor
+      if (mouse.x >= 0 && mouse.y >= 0) {
+        const hoverCol = Math.floor(mouse.x / CELL_SIZE);
+        const hoverRow = Math.floor(mouse.y / CELL_SIZE);
+        for (let dc = -1; dc <= 1; dc++) {
+          for (let dr = -1; dr <= 1; dr++) {
+            const c = hoverCol + dc;
+            const r = hoverRow + dr;
+            if (c < 0 || r < 0) continue;
+            const dist = Math.hypot(dc, dr);
+            const cellAlpha = dist === 0 ? 0.13 : 0.045;
+            ctx.strokeStyle = `rgba(${PRIMARY_RGB}, ${(cellAlpha * 1.9).toFixed(3)})`;
+            ctx.fillStyle = `rgba(${PRIMARY_RGB}, ${(cellAlpha * 0.45).toFixed(3)})`;
+            ctx.lineWidth = 1;
+            ctx.fillRect(c * CELL_SIZE + 4, r * CELL_SIZE + 4, CELL_SIZE - 8, CELL_SIZE - 8);
+            ctx.strokeRect(c * CELL_SIZE + 4, r * CELL_SIZE + 4, CELL_SIZE - 8, CELL_SIZE - 8);
           }
         }
       }
 
-      for (const n of nodes) {
-        ctx.beginPath();
-        ctx.arc(n.x, n.y, n.radius, 0, Math.PI * 2);
-        if (n.tone === 'primary') {
-          ctx.fillStyle = `rgba(${pRgb}, 0.58)`;
-        } else if (n.tone === 'secondary') {
-          ctx.fillStyle = `rgba(${sRgb}, 0.48)`;
-        } else {
-          ctx.fillStyle = 'rgba(148, 163, 184, 0.28)';
+      for (const b of boxes) {
+        const col = Math.min(cols - 1, Math.floor(b.colRatio * cols));
+        const x = col * CELL_SIZE + (CELL_SIZE - b.size) / 2;
+
+        if (!prefersReduced) {
+          b.yRatio += b.vy / Math.max(height, 640);
+          if (b.yRatio > 1.06) {
+            b.yRatio = -0.06 - Math.random() * 0.08;
+            b.colRatio = Math.random();
+          }
         }
+
+        const y = b.yRatio * height;
+        const topFade = Math.min(1, Math.max(0, (y + b.size) / 100));
+        const bottomFade = Math.min(1, Math.max(0, (height - y + 40) / 130));
+        const edgeFade = Math.min(topFade, bottomFade);
+
+        const cx = x + b.size / 2;
+        const cy = y + b.size / 2;
+        const mDist = mouse.x >= 0 ? Math.hypot(mouse.x - cx, mouse.y - cy) : 9999;
+        const mouseBoost = mDist < 190 ? (1 - mDist / 190) * 0.45 : 0;
+
+        const shimmer = 0.85 + 0.15 * Math.sin(tick + b.pulseOffset);
+        const alpha = Math.min(0.9, (b.baseAlpha * shimmer + mouseBoost) * edgeFade);
+        if (alpha <= 0.01) continue;
+
+        const rgb =
+          mouseBoost > 0.14
+            ? PRIMARY_RGB
+            : b.tone === 'primary'
+              ? PRIMARY_RGB
+              : b.tone === 'secondary'
+                ? SECONDARY_RGB
+                : '148, 163, 184';
+
+        // Trailing vertical drop stem behind falling checkbox
+        if (b.tone !== 'slate' || mouseBoost > 0.12) {
+          const grad = ctx.createLinearGradient(cx, y - 28, cx, y);
+          grad.addColorStop(0, `rgba(${rgb}, 0)`);
+          grad.addColorStop(1, `rgba(${rgb}, ${(alpha * 0.48).toFixed(3)})`);
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(cx, y - 28);
+          ctx.lineTo(cx, y);
+          ctx.stroke();
+        }
+
+        // Outer checkbox frame
+        drawRoundedBox(x, y, b.size, 3);
+        ctx.fillStyle =
+          b.variant === 'filled'
+            ? `rgba(${rgb}, ${(alpha * 0.25).toFixed(3)})`
+            : `rgba(${rgb}, ${(alpha * 0.08).toFixed(3)})`;
         ctx.fill();
+        ctx.strokeStyle = `rgba(${rgb}, ${(alpha * 0.78).toFixed(3)})`;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        // Inner checkmark or square motif
+        if (b.variant === 'checked') {
+          const inset = Math.max(4, Math.round(b.size * 0.28));
+          const innerSize = b.size - inset * 2;
+          drawRoundedBox(x + inset, y + inset, innerSize, 1.5);
+          ctx.fillStyle = `rgba(${rgb}, ${(alpha * 0.58).toFixed(3)})`;
+          ctx.fill();
+        } else if (b.variant === 'filled') {
+          ctx.beginPath();
+          ctx.moveTo(x + b.size * 0.28, y + b.size * 0.52);
+          ctx.lineTo(x + b.size * 0.44, y + b.size * 0.68);
+          ctx.lineTo(x + b.size * 0.74, y + b.size * 0.34);
+          ctx.strokeStyle = `rgba(${rgb}, ${(alpha * 0.92).toFixed(3)})`;
+          ctx.lineWidth = 1.4;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.stroke();
+        }
       }
 
       if (!prefersReduced) {
@@ -188,7 +212,7 @@ export const CyberBackground: React.FC<CyberBackgroundProps> = ({
       window.removeEventListener('mousemove', onMouseMove);
       window.removeEventListener('mouseleave', onMouseLeave);
     };
-  }, [envConfig.particleDensity]);
+  }, []);
 
   const sectionShift = activeSection === 'findings' || activeSection === 'topology' ? '15%' : '-5%';
 
@@ -197,34 +221,14 @@ export const CyberBackground: React.FC<CyberBackgroundProps> = ({
       className="fixed inset-0 pointer-events-none z-0 overflow-hidden bg-[#050505]"
       aria-hidden="true"
     >
-      {/* Dynamic Obsidian & Theme Radial Depth */}
       <div
         className="absolute inset-0 transition-all duration-700"
         style={{
-          opacity: bgOpacity,
-          filter: blurPx > 0 ? `blur(${blurPx}px)` : undefined,
-          background: `radial-gradient(ellipse 75% 50% at 50% ${sectionShift}, rgba(${primaryRgb}, 0.12), transparent 70%), radial-gradient(ellipse 55% 40% at 90% 15%, rgba(${secondaryRgb}, 0.08), transparent 65%)`
+          background: `radial-gradient(ellipse 75% 50% at 50% ${sectionShift}, rgba(${PRIMARY_RGB}, 0.12), transparent 70%), radial-gradient(ellipse 55% 40% at 90% 15%, rgba(${SECONDARY_RGB}, 0.08), transparent 65%)`
         }}
       />
-
-      {/* Hairline Coordinate Grid */}
-      <div className="absolute inset-0 tactical-grid-bg opacity-60" />
-
-      {/* Interactive Network Topology Mesh Canvas */}
-      <canvas
-        ref={canvasRef}
-        className="absolute inset-0 w-full h-full transition-opacity duration-300"
-        style={{ opacity: bgOpacity }}
-      />
-
-      {envConfig.scanlinesEnabled && (
-        <div className="absolute inset-0 playground-scanlines opacity-20" />
-      )}
-      {envConfig.crtEnabled && (
-        <div className="absolute inset-0 playground-crt opacity-50" />
-      )}
-
-      {/* Clean Vignette to Preserve Foreground Text Contrast */}
+      <div className="absolute inset-0 tactical-grid-bg opacity-65" />
+      <canvas ref={canvasRef} className="absolute inset-0 w-full h-full" />
       <div
         className="absolute inset-0"
         style={{

@@ -1,9 +1,13 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { motion } from 'motion/react';
 import { UserCheck, Shield, Globe, CheckCircle2 } from 'lucide-react';
 import { PROFILE_DATA } from '../data/profile';
 
+const PORTRAIT_IMAGE_URL = '/assets/aistudio/Picsart_23-10-05_17-56-06-320_d7239b91.jpg';
+
 export const About: React.FC = () => {
+  const [portraitFailed, setPortraitFailed] = useState(false);
+
   return (
     <section id="about" className="py-20 relative bg-[#050505]/30 border-t border-[#1f1f23]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
@@ -60,7 +64,7 @@ export const About: React.FC = () => {
               </p>
 
               <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
-                As a B.Tech Electronics and Communication Engineering (ECE, 2021–2025) student who transitioned into offensive security via multiple hands-on lab portals, I pair API-level fuzzing in Postman with edge proxy/origin verification to deliver clear remediation guidance.
+                As a B.Tech Electronics and Communication Engineering (ECE, 2021–2025) student who transitioned into offensive security via multiple hands-on lab portals, I pair API-level fuzzing in Postman with edge proxy/origin verification to deliver clear remediation guidance. During my tenure at Rednek, I also earned Employee of the Month and Employee of the Quarter recognition and received a 5 to 8 hike within a 10-month period.
               </p>
             </div>
 
@@ -95,35 +99,88 @@ export const About: React.FC = () => {
             </div>
           </motion.div>
 
-          {/* 4 Core Pillars Sidebar */}
-          <div className="lg:col-span-5 space-y-4">
-            <div className="text-xs font-mono text-[#94a3b8] mb-1">
-              Core Capabilities
-            </div>
-
-            {PROFILE_DATA.about.pillars.map((pillar, idx) => (
-              <motion.div
-                key={idx}
-                initial={{ opacity: 0, x: 14 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.35, delay: idx * 0.07 }}
-                whileHover={{ y: -2 }}
-                className="p-4 rounded bg-[#0f0f12] border border-[#1f1f23] hover:border-emerald-500/40 transition-colors space-y-1.5 group"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="w-7 h-7 rounded bg-[#050505] border border-[#1f1f23] text-emerald-400 font-mono text-xs flex items-center justify-center font-bold group-hover:bg-emerald-500 group-hover:text-[#050505] transition-colors">
-                    0{idx + 1}
+          {/* Editorial Portrait + 4 Core Pillars Sidebar */}
+          <div className="lg:col-span-5 space-y-5">
+            {/* Editorial Portrait Card */}
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.45 }}
+              className="group rounded bg-[#0f0f12] border border-[#1f1f23] hover:border-emerald-500/40 overflow-hidden transition-colors"
+            >
+              <div className="relative aspect-[4/3] sm:aspect-[16/11] lg:aspect-[4/3] overflow-hidden bg-[#0a0a0d]">
+                {portraitFailed ? (
+                  <div className="w-full h-full flex flex-col items-center justify-center gap-2 bg-gradient-to-br from-[#0f0f12] to-[#050505] p-6">
+                    <UserCheck className="w-9 h-9 text-emerald-400/75" />
+                    <span className="font-mono text-xs text-slate-300">
+                      {PROFILE_DATA.personal.fullName}
+                    </span>
                   </div>
-                  <h4 className="font-bold text-sm text-slate-100 group-hover:text-emerald-400 transition-colors">
-                    {pillar.title}
-                  </h4>
+                ) : (
+                  <img
+                    src={PORTRAIT_IMAGE_URL}
+                    alt="Annem Dinesh Kumar Reddy — Cybersecurity Engineer at Rednek"
+                    referrerPolicy="no-referrer"
+                    onError={() => setPortraitFailed(true)}
+                    className="w-full h-full object-cover object-[42%_38%] scale-[1.12] group-hover:scale-[1.15] contrast-[1.06] saturate-[0.88] brightness-[0.92] transition-transform duration-700 ease-out"
+                  />
+                )}
+                {/* Subtle dark vignette scrim to blend edges naturally into obsidian surface */}
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 bg-gradient-to-t from-[#050505] via-[#050505]/20 to-[#050505]/35"
+                />
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 bg-gradient-to-r from-[#050505]/45 via-transparent to-[#050505]/55"
+                />
+
+                <div className="absolute inset-x-0 bottom-0 p-4 flex items-end justify-between gap-2">
+                  <div>
+                    <div className="text-sm font-bold text-white tracking-tight">
+                      {PROFILE_DATA.personal.fullName}
+                    </div>
+                    <div className="font-mono text-[11px] text-slate-300">
+                      VAPT &amp; API Security · Rednek
+                    </div>
+                  </div>
+                  <div className="font-mono text-[11px] text-[#94a3b8] whitespace-nowrap">
+                    ECE 2021–2025
+                  </div>
                 </div>
-                <p className="text-xs text-[#94a3b8] pl-10 leading-relaxed">
-                  {pillar.desc}
-                </p>
-              </motion.div>
-            ))}
+              </div>
+            </motion.div>
+
+            <div className="space-y-3.5">
+              <div className="text-xs font-mono text-[#94a3b8]">
+                Core Capabilities
+              </div>
+
+              {PROFILE_DATA.about.pillars.map((pillar, idx) => (
+                <motion.div
+                  key={idx}
+                  initial={{ opacity: 0, x: 14 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.35, delay: idx * 0.07 }}
+                  whileHover={{ y: -2 }}
+                  className="p-4 rounded bg-[#0f0f12] border border-[#1f1f23] hover:border-emerald-500/40 transition-colors space-y-1.5 group"
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="w-7 h-7 rounded bg-[#050505] border border-[#1f1f23] text-emerald-400 font-mono text-xs flex items-center justify-center font-bold group-hover:bg-emerald-500 group-hover:text-[#050505] transition-colors">
+                      0{idx + 1}
+                    </div>
+                    <h4 className="font-bold text-sm text-slate-100 group-hover:text-emerald-400 transition-colors">
+                      {pillar.title}
+                    </h4>
+                  </div>
+                  <p className="text-xs text-[#94a3b8] pl-10 leading-relaxed">
+                    {pillar.desc}
+                  </p>
+                </motion.div>
+              ))}
+            </div>
           </div>
         </div>
       </div>

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { MotionConfig } from 'motion/react';
 import { CyberBackground } from './components/CyberBackground';
+import { CustomCursor } from './components/CustomCursor';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { ExperienceCounter } from './components/ExperienceCounter';
@@ -12,7 +13,6 @@ import { AssessmentExperience } from './components/AssessmentExperience';
 import { SecuritySkills } from './components/SecuritySkills';
 import { MethodologyPipeline } from './components/MethodologyPipeline';
 import { LinuxTerminal } from './components/LinuxTerminal';
-import { CyberPlayground } from './components/CyberPlayground';
 import { NetworkTopology } from './components/NetworkTopology';
 import { Projects } from './components/Projects';
 import { Certifications } from './components/Certifications';
@@ -20,11 +20,6 @@ import { Education } from './components/Education';
 import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
 import { ResumeModal } from './components/ResumeModal';
-import {
-  DEFAULT_ENVIRONMENT_CONFIG,
-  EnvironmentConfig,
-  pickRandomPlaygroundTheme
-} from './data/playgroundThemes';
 
 const SECTION_IDS = [
   'hero',
@@ -37,7 +32,6 @@ const SECTION_IDS = [
   'skills',
   'methodology',
   'linux',
-  'playground',
   'topology',
   'projects',
   'certifications',
@@ -49,13 +43,6 @@ export default function App() {
   const [resumeModalOpen, setResumeModalOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<string>('hero');
   const [unlockedQuests, setUnlockedQuests] = useState<string[]>([]);
-  const [envConfig, setEnvConfig] = useState<EnvironmentConfig>(() => {
-    const initialTheme = pickRandomPlaygroundTheme();
-    return {
-      ...DEFAULT_ENVIRONMENT_CONFIG,
-      theme: initialTheme
-    };
-  });
 
   const handleUnlockQuest = useCallback((cmd: string) => {
     setUnlockedQuests(prev => (prev.includes(cmd) ? prev : [...prev, cmd]));
@@ -64,10 +51,6 @@ export default function App() {
   const handleResetQuests = useCallback(() => {
     setUnlockedQuests([]);
   }, []);
-
-  const handleResetEnv = () => {
-    setEnvConfig(DEFAULT_ENVIRONMENT_CONFIG);
-  };
 
   useEffect(() => {
     const visibleRatios = new Map<string, number>();
@@ -131,7 +114,8 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="relative min-h-screen bg-[#050505] text-slate-200 overflow-x-hidden">
-        <CyberBackground activeSection={activeSection} envConfig={envConfig} />
+        <CyberBackground activeSection={activeSection} />
+        <CustomCursor />
 
         <Navbar onOpenResumeModal={() => setResumeModalOpen(true)} />
 
@@ -150,13 +134,6 @@ export default function App() {
           <SecuritySkills />
           <MethodologyPipeline />
           <LinuxTerminal
-            unlockedQuests={unlockedQuests}
-            onUnlockQuest={handleUnlockQuest}
-          />
-          <CyberPlayground
-            envConfig={envConfig}
-            onChangeConfig={setEnvConfig}
-            onResetConfig={handleResetEnv}
             unlockedQuests={unlockedQuests}
             onUnlockQuest={handleUnlockQuest}
             onResetQuests={handleResetQuests}

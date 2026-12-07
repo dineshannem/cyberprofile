@@ -9,7 +9,7 @@ const NAV_LINKS = [
   { name: 'About', href: '#about' },
   { name: 'Findings', href: '#findings' },
   { name: 'Skills', href: '#skills' },
-  { name: 'Playground', href: '#playground' },
+  { name: 'Terminal', href: '#linux' },
   { name: 'Contact', href: '#contact' }
 ];
 
@@ -32,7 +32,6 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenResumeModal }) => {
         'skills',
         'methodology',
         'linux',
-        'playground',
         'topology',
         'projects',
         'certifications',

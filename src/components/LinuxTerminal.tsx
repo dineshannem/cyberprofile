@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Terminal, Play, Trash2, CheckCircle2, Award, Sparkles } from 'lucide-react';
+import { Terminal, Play, Trash2, CheckCircle2, Award, Sparkles, Trophy, Lock, Copy, Check } from 'lucide-react';
 import { PROFILE_DATA } from '../data/profile';
 import { calculateCybersecurityExperience } from '../utils/experience';
 import { FUNNY_QUESTS, BONUS_FUNNY_COMMANDS, GRAND_REWARD } from '../data/funnyQuests';
@@ -14,13 +14,16 @@ interface TerminalHistoryItem {
 interface LinuxTerminalProps {
   unlockedQuests?: string[];
   onUnlockQuest?: (cmd: string) => void;
+  onResetQuests?: () => void;
 }
 
 export const LinuxTerminal: React.FC<LinuxTerminalProps> = ({
   unlockedQuests = [],
-  onUnlockQuest
+  onUnlockQuest,
+  onResetQuests
 }) => {
   const [inputVal, setInputVal] = useState('');
+  const [copiedVoucher, setCopiedVoucher] = useState(false);
   const [history, setHistory] = useState<TerminalHistoryItem[]>([
     {
       id: 'init-1',
@@ -448,6 +451,125 @@ export const LinuxTerminal: React.FC<LinuxTerminalProps> = ({
             </div>
           </div>
         </motion.div>
+
+        {/* Funny Cyber Quests & Completion Trophy Rewards Panel */}
+        <div className="mt-8 rounded bg-[#0f0f12] border border-[#1f1f23] p-6 space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#1f1f23] pb-4">
+            <div>
+              <div className="font-mono text-xs text-amber-300 flex items-center gap-2 mb-1">
+                <Trophy className="w-4 h-4 text-amber-400" />
+                <span>CYBERSECURITY HUMOR QUESTS &amp; COMPLETION REWARDS</span>
+              </div>
+              <h3 className="text-lg font-bold text-white">
+                Execute All 5 Funny Commands to Unlock Your Trophy ({unlockedQuests.length}/{FUNNY_QUESTS.length})
+              </h3>
+            </div>
+
+            <div className="flex items-center gap-3 shrink-0 font-mono text-xs">
+              <div className="w-36 h-2 rounded bg-[#050505] border border-[#1f1f23] overflow-hidden">
+                <div
+                  className="h-full bg-gradient-to-r from-emerald-400 to-cyan-400 transition-all duration-300"
+                  style={{ width: `${Math.round((unlockedQuests.length / FUNNY_QUESTS.length) * 100)}%` }}
+                />
+              </div>
+              {unlockedQuests.length > 0 && onResetQuests && (
+                <button
+                  type="button"
+                  onClick={onResetQuests}
+                  className="px-2.5 py-1 rounded bg-[#050505] border border-[#1f1f23] hover:border-amber-500/40 text-[#94a3b8] hover:text-white text-[11px] cursor-pointer"
+                >
+                  Reset Quests
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            {FUNNY_QUESTS.map(quest => {
+              const unlocked = unlockedQuests.includes(quest.cmd);
+              return (
+                <button
+                  key={quest.cmd}
+                  type="button"
+                  onClick={() => handleCommandSubmit(quest.cmd)}
+                  className={`p-4 rounded border text-left transition-colors flex flex-col justify-between space-y-2.5 cursor-pointer ${
+                    unlocked
+                      ? 'bg-[#050505] border-emerald-500/50'
+                      : 'bg-[#050505] border-[#1f1f23] hover:border-amber-400/50'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2 font-mono text-[11px]">
+                    <span className={unlocked ? 'text-emerald-400 font-bold' : 'text-amber-300 font-bold'}>
+                      $ {quest.cmd}
+                    </span>
+                    {unlocked ? (
+                      <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                    ) : (
+                      <Lock className="w-3.5 h-3.5 text-[#94a3b8] shrink-0" />
+                    )}
+                  </div>
+
+                  <div>
+                    <div className="text-xs font-bold text-white flex items-center gap-1.5">
+                      <Award className={`w-3.5 h-3.5 shrink-0 ${unlocked ? 'text-emerald-400' : 'text-[#94a3b8]'}`} />
+                      <span>{quest.badgeTitle}</span>
+                    </div>
+                    <p className="text-[11px] text-[#94a3b8] mt-1 leading-snug">
+                      {unlocked ? quest.rewardNote : quest.subtitle}
+                    </p>
+                  </div>
+
+                  <div className="font-mono text-[10px] pt-2 border-t border-[#1f1f23] text-cyan-300">
+                    {unlocked ? quest.badgeCode : 'Click or type in terminal'}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          {unlockedQuests.length >= FUNNY_QUESTS.length && (
+            <div className="p-5 rounded bg-[#050505] border border-emerald-500/60 flex flex-col md:flex-row md:items-center justify-between gap-5">
+              <div className="space-y-2">
+                <div className="font-mono text-xs text-emerald-400 font-bold flex items-center gap-2">
+                  <Trophy className="w-4 h-4 text-amber-400" />
+                  <span>5/5 QUESTS COMPLETE · UNLOCKED TROPHY</span>
+                </div>
+                <h4 className="text-xl font-extrabold text-white tracking-tight">
+                  {GRAND_REWARD.title}
+                </h4>
+                <div className="space-y-1 text-xs text-slate-300">
+                  {GRAND_REWARD.perks.map((perk, idx) => (
+                    <div key={idx} className="flex items-center gap-2">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                      <span>{perk}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="p-4 rounded bg-[#0f0f12] border border-[#1f1f23] font-mono text-xs space-y-2 shrink-0">
+                <div className="text-[#94a3b8] text-[11px]">Claimable Meme Voucher Code:</div>
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-base font-bold text-amber-300 tracking-wider">
+                    {GRAND_REWARD.voucherCode}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigator.clipboard.writeText(GRAND_REWARD.voucherCode).catch(() => undefined);
+                      setCopiedVoucher(true);
+                      window.setTimeout(() => setCopiedVoucher(false), 2000);
+                    }}
+                    className="px-2.5 py-1 rounded bg-emerald-500 hover:bg-emerald-400 text-[#050505] font-bold text-[11px] flex items-center gap-1 cursor-pointer"
+                  >
+                    {copiedVoucher ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                    <span>{copiedVoucher ? 'Copied' : 'Copy'}</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
       </div>
     </section>
   );

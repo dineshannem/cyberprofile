@@ -130,7 +130,7 @@ export const PROFILE_DATA = {
     githubUrl: "https://github.com/dinesh-annem",
     linkedinUrl: "https://linkedin.com/in/dinesh-annem",
     resumeUrl: "/resume.pdf",
-    bio: "Cybersecurity Engineer working as an employee at Rednek (https://rednek.in/) since March 2, 2026, and B.Tech Electronics and Communication Engineering (ECE, 2021–2025) student/graduate. Focused on Vulnerability Assessment & Penetration Testing (VAPT), REST API security testing with Postman, e-commerce application workflows, and edge/origin defense verification — trained through hands-on labs across multiple security portals."
+    bio: "Cybersecurity Engineer working as an employee at Rednek (https://rednek.in/) since March 2, 2026, and B.Tech Electronics and Communication Engineering (ECE, 2021–2025) student/graduate. Focused on Vulnerability Assessment & Penetration Testing (VAPT), REST API security testing with Postman, e-commerce application workflows, and edge/origin defense verification — trained through hands-on labs across multiple security portals, with Employee of the Month and Employee of the Quarter recognition and a 5 to 8 progression within 10 months at Rednek."
   },
 
   reportOverview: {
