@@ -27,7 +27,7 @@ export const Education: React.FC = () => {
             </h2>
           </div>
           <p className="mt-2 md:mt-0 text-xs font-mono text-[#94a3b8] max-w-md">
-            Academic foundations in computer science, operating systems, networking, and cryptography.
+            B.Tech Electronics &amp; Communication Engineering (ECE) foundations paired with networking, signal systems, and hands-on cybersecurity lab training.
           </p>
         </motion.div>
 

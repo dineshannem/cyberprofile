@@ -51,7 +51,15 @@ export const ExperienceCounter: React.FC = () => {
           </h2>
 
           <p className="mt-2 text-sm sm:text-base text-[#94a3b8]">
-            Calculated dynamically from <span className="text-emerald-400 font-mono font-semibold">March 2, 2026</span> — tracking continuous research across 150+ self-reported findings.
+            Calculated dynamically from <span className="text-emerald-400 font-mono font-semibold">March 2, 2026</span> — tracking continuous cybersecurity engineering at{' '}
+            <a
+              href={PROFILE_DATA.personal.companyWebsite}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-cyan-300 hover:text-cyan-200 underline underline-offset-4 font-mono"
+            >
+              Rednek (rednek.in)
+            </a>.
           </p>
         </motion.div>
 
@@ -91,7 +99,7 @@ export const ExperienceCounter: React.FC = () => {
               {exp.formatted}
             </div>
             <div className="mt-3 text-slate-300 font-mono text-xs">
-              {exp.sinceText} · <span className="tabular-nums text-emerald-400">{exp.totalDays}</span> Total Days Elapsed · <span className="text-white font-semibold">150+ Reports (Self-Reported)</span>
+              {exp.sinceText} · <span className="tabular-nums text-emerald-400">{exp.totalDays}</span> Total Days Elapsed · <a href={PROFILE_DATA.personal.companyWebsite} target="_blank" rel="noopener noreferrer" className="text-white font-semibold hover:text-emerald-400 underline underline-offset-2">Employee @ Rednek</a>
             </div>
           </div>
 

@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { UserCheck, Shield, Globe, CheckCircle2, Github, ExternalLink } from 'lucide-react';
+import { UserCheck, Shield, Globe, CheckCircle2 } from 'lucide-react';
 import { PROFILE_DATA } from '../data/profile';
 
 export const About: React.FC = () => {
@@ -25,7 +25,17 @@ export const About: React.FC = () => {
             </h2>
           </div>
           <div className="mt-4 md:mt-0 font-mono text-xs text-[#94a3b8]">
-            Focus: <span className="text-emerald-400 font-semibold">E-Commerce VAPT · Postman API · Origin IP · 403 Bypass</span>
+            Employee @{' '}
+            <a
+              href={PROFILE_DATA.personal.companyWebsite}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-emerald-400 hover:text-emerald-300 underline underline-offset-4 font-semibold"
+            >
+              Rednek (rednek.in)
+            </a>
+            {' · '}
+            <span className="text-cyan-300">B.Tech ECE (2021–2025)</span>
           </div>
         </motion.div>
 
@@ -42,7 +52,7 @@ export const About: React.FC = () => {
             <div className="cyber-card p-6 rounded space-y-4">
               <h3 className="text-xl font-bold text-white flex items-center gap-2">
                 <Shield className="w-5 h-5 text-emerald-400" />
-                <span>Cybersecurity Mindset & Offensive Research</span>
+                <span>Cybersecurity Employee & ECE Engineering Background</span>
               </h3>
 
               <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
@@ -50,24 +60,8 @@ export const About: React.FC = () => {
               </p>
 
               <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
-                My workflow pairs API-level fuzzing in Postman with deep infrastructure reconnaissance — uncovering exposed origin servers behind Cloudflare, bypassing reverse-proxy 403 restrictions, and translating every validated finding into clear remediation steps for engineering teams.
+                As a B.Tech Electronics and Communication Engineering (ECE, 2021–2025) student who transitioned into offensive security via multiple hands-on lab portals, I pair API-level fuzzing in Postman with edge proxy/origin verification to deliver clear remediation guidance.
               </p>
-
-              <div className="pt-2 border-t border-[#1f1f23] flex flex-wrap items-center justify-between gap-3">
-                <span className="font-mono text-xs text-[#94a3b8]">
-                  Reports & Documentation Repository
-                </span>
-                <a
-                  href={PROFILE_DATA.personal.reportsRepoUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="px-3.5 py-2 rounded bg-[#050505] hover:bg-[#141418] border border-[#1f1f23] hover:border-emerald-500/50 text-xs font-mono text-emerald-400 hover:text-emerald-300 inline-flex items-center gap-2 transition-colors whitespace-nowrap"
-                >
-                  <Github className="w-3.5 h-3.5 shrink-0" />
-                  <span>github.com/dineshannem/cybersecurity</span>
-                  <ExternalLink className="w-3 h-3 shrink-0" />
-                </a>
-              </div>
             </div>
 
             {/* Target Application Scopes */}

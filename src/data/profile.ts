@@ -55,8 +55,6 @@ export interface VulnerabilityFinding {
   remediation: string;
   cvssScore?: string;
   codeSnippet?: string;
-  githubUrl?: string;
-  reportFile?: string;
 }
 
 export interface MethodologyStep {
@@ -87,11 +85,13 @@ export interface CertificationItem {
   title: string;
   issuer: string;
   date: string;
+  trackCategory: 'Web & Logic' | 'API Security' | 'Edge & Origin' | 'Linux & SOC';
   credentialId?: string;
   credentialUrl?: string;
   certificateImage?: string;
-  status: 'Coursework' | 'Completed' | 'In Progress';
+  status: 'Hands-On Labs' | 'Ongoing Labs';
   topics: string[];
+  labDrills: string[];
 }
 
 export interface EducationItem {
@@ -113,62 +113,64 @@ export const PROFILE_DATA = {
   personal: {
     fullName: "Annem Dinesh Kumar Reddy",
     shortName: "Dinesh Annem",
-    primaryTitle: "Cybersecurity Engineer | VAPT Engineer | Penetration Tester",
-    secondaryTitles: "SOC Analyst · Linux & Security Enthusiast · E-Commerce & REST API Security",
+    primaryTitle: "Cybersecurity Engineer (Employee @ Rednek) | VAPT & API Pentester",
+    secondaryTitles: "Rednek Employee · B.Tech ECE (2021–2025) · SOC Analyst · Linux & Security Enthusiast",
+    company: "Rednek",
+    companyWebsite: "https://rednek.in/",
+    employmentType: "Employee (Since March 2, 2026)",
     tagline: "SECURING THE DIGITAL FRONTIER.",
     supportingCopy:
-      "I investigate attack surfaces, identify security weaknesses, assess application security, and help organizations strengthen their digital environments through responsible security research.",
-    alternativeTagline: "150+ Self-Reported Security Write-Ups Since March 2, 2026",
+      "Cybersecurity & VAPT Engineer (Employee at Rednek since March 2, 2026) and B.Tech ECE (2021–2025) graduate. I investigate attack surfaces, validate application & API security, and help teams harden digital environments.",
+    alternativeTagline: "Rednek Employee Since March 2, 2026 · B.Tech ECE (2021–2025)",
     careerStartDate: "2026-03-02",
-    reportsCount: "150+",
+    focusTrack: "Multi-Portal Hands-On Labs",
     primaryDomain: "E-Commerce Web Applications",
     location: "India / Remote",
     email: "annemdinesh4@gmail.com",
-    githubUrl: "https://github.com/dineshannem/cybersecurity",
-    reportsRepoUrl: "https://github.com/dineshannem/cybersecurity",
+    githubUrl: "https://github.com/dinesh-annem",
     linkedinUrl: "https://linkedin.com/in/dinesh-annem",
     resumeUrl: "/resume.pdf",
-    bio: "Cybersecurity Engineer focusing on Vulnerability Assessment & Penetration Testing (VAPT), REST API security testing with Postman, e-commerce application workflows, and edge/origin defense verification. Since March 2, 2026, documented 150+ self-reported security write-ups spanning Critical, High, Medium, Low, and Informative severities."
+    bio: "Cybersecurity Engineer working as an employee at Rednek (https://rednek.in/) since March 2, 2026, and B.Tech Electronics and Communication Engineering (ECE, 2021–2025) student/graduate. Focused on Vulnerability Assessment & Penetration Testing (VAPT), REST API security testing with Postman, e-commerce application workflows, and edge/origin defense verification — trained through hands-on labs across multiple security portals."
   },
 
   reportOverview: {
-    totalLabel: "150+ Self-Reported Findings",
-    periodLabel: "Documented since March 2, 2026",
+    totalLabel: "Sanitized Security Research & VAPT Coverage",
+    periodLabel: "Employee at Rednek since March 2, 2026",
     domainFocus: "E-Commerce Web Applications & REST APIs",
     severities: [
       {
         severity: "CRITICAL",
-        description: "000 → 200 WAF bypasses, Time/Union-based SQL injection, unauthenticated checkout BOLA, chained account takeovers, and live API/Shopify/Razorpay credential exposure.",
-        focusExamples: "WAF Bypass · SQLi · BOLA · 298+ API Keys"
+        description: "Authentication bypasses, checkout price integrity flaws, unprotected origin server exposure, and cross-account object access (BOLA).",
+        focusExamples: "Checkout Logic · BOLA · Origin Exposure"
       },
       {
         severity: "HIGH",
-        description: "UCP/MCP SSRF in agent profile discovery, unbounded cart quantity integer overflow, OTP/auth bypasses, Mailgun subdomain takeover, and stored XSS.",
-        focusExamples: "SSRF · Cart Integer Overflow · OTP Bypass"
+        description: "Stored XSS in customer/merchant portals, reverse-proxy access control bypasses, broken session invalidation, and PII leaks.",
+        focusExamples: "Access Bypass · Auth Flaws · PII Leaks"
       },
       {
         severity: "MEDIUM",
-        description: "Wildcard CORS misconfigurations, missing CSRF tokens, predictable session IDs, CRLF/Host Header injection, and unthrottled account/OTP endpoints.",
-        focusExamples: "CORS · CSRF · Rate Limiting · CRLF"
+        description: "Missing anti-CSRF protections, weak API rate limiting, promo-code enumeration vectors, and permissive CORS policies.",
+        focusExamples: "Rate Limiting · CSRF · CORS"
       },
       {
         severity: "LOW",
-        description: "Missing Secure/HttpOnly cookie flags, clickjacking / missing CSP headers, and outdated client libraries (UA-Parser-JS 0.7.30, Swiper prototype pollution).",
-        focusExamples: "Cookie Flags · Clickjacking · Outdated JS"
+        description: "Missing defensive security headers (CSP, HSTS, X-Frame-Options), verbose server banners, and cookie flag hardening.",
+        focusExamples: "Security Headers · Cookie Flags"
       },
       {
         severity: "INFORMATIVE",
-        description: "Cloudflare NEL (Network Error Logging), DMARC/SPF email authentication advisories, Vercel ID disclosures, and passive subdomain/attack-surface reconnaissance.",
-        focusExamples: "Cloudflare NEL · DMARC · Surface Recon"
+        description: "Attack surface hygiene observations, passive technology banner disclosures, SPF/DMARC advisories, and hardening notes.",
+        focusExamples: "Surface Hygiene · DNS Policy · Advisories"
       }
     ] as ReportTierStat[]
   },
 
   about: {
-    summary: "I specialize in offensive web application and REST API security research across modern e-commerce platforms. Since March 2, 2026, I have documented 150+ self-reported vulnerability write-ups across Critical, High, Medium, Low, and Informative severity tiers.",
+    summary: "Working as a full-time employee at Rednek (https://rednek.in/) since March 2, 2026 while carrying forward my B.Tech Electronics and Communication Engineering (ECE, 2021–2025) foundation, I specialize in offensive web application and REST API security testing across modern e-commerce platforms — trained across multiple hands-on lab portals.",
     pillars: [
       {
-        title: "E-Commerce VAPT (150+ Reports)",
+        title: "E-Commerce Web VAPT",
         desc: "Auditing cart integrity, payment callbacks, coupon redemption flows, order BOLA/IDOR risks, and multi-role merchant portals."
       },
       {
@@ -436,11 +438,11 @@ export const PROFILE_DATA = {
   assessmentExperiences: [
     {
       id: "ecommerce-testing",
-      title: "E-Commerce Web Application Assessments (150+ Reports)",
+      title: "E-Commerce Web Application Assessments",
       category: "Primary Domain · Critical to Informative",
       scope: "Storefronts, Carts, Coupons, Checkout & Order Workflows",
       confidentialityNote: "All merchant identifiers and production payloads are strictly redacted under responsible disclosure.",
-      description: "Conducted structured manual security evaluations across e-commerce applications since March 2, 2026, documenting 150+ self-reported findings across Critical, High, Medium, Low, and Informative severities.",
+      description: "Conducted structured manual security evaluations across e-commerce applications since March 2, 2026, covering Critical, High, Medium, Low, and Informative vulnerability classifications.",
       keyActivities: [
         "Audited checkout state transitions for price, currency, shipping, and discount integrity",
         "Tested order history, invoice endpoints, and address books for horizontal BOLA/IDOR",
@@ -502,264 +504,98 @@ export const PROFILE_DATA = {
 
   sanitizedFindings: [
     {
-      id: "sva-waf-bypass-000-200",
-      title: "000 → 200 WAF Bypass (Server Response Manipulation)",
+      id: "ecom-price-idor",
+      title: "E-Commerce Checkout Price Tampering & Order BOLA",
       severity: "CRITICAL",
-      affectedComponent: "sva · Edge WAF / Server Response Boundary",
-      cwe: "CWE-284 · CWE-436",
-      owasp: "OWASP A01:2021 · Broken Access Control",
-      category: "WAF & Response Bypass",
-      explanation: "Documented server response manipulation and edge-to-origin handling discrepancy where blocked/status-000 requests resolved to HTTP 200 OK, circumventing web application firewall enforcement.",
-      impact: "Allows protected endpoints and restricted backend operations to be reached despite edge WAF blocking policies.",
-      remediation: "Enforce strict backend authorization independent of edge WAF rules, strip untrusted proxy/response manipulation headers, and normalize response handling.",
-      cvssScore: "9.1 (Critical)",
-      reportFile: "sva/000 → 200 WAF BYPASS (Server Response Manipulation).pdf",
-      githubUrl: "https://github.com/dineshannem/cybersecurity/blob/main/sva/000%20%E2%86%92%20200%20WAF%20BYPASS%20(Server%20Response%20Manipulation).pdf",
-      codeSnippet: "# Real Report: sva/000 → 200 WAF BYPASS (Server Response Manipulation).pdf\n# Sanitized verification trace:\nBlocked edge state (000) -> manipulated request/response flow -> HTTP/1.1 200 OK from backend."
-    },
-    {
-      id: "sva-298-api-keys",
-      title: "Exposure of 298+ API Keys & Secret Credentials",
-      severity: "CRITICAL",
-      affectedComponent: "sva · Client-Side Bundles / Public Config",
-      cwe: "CWE-798 · CWE-200",
-      owasp: "OWASP A02:2021 · API2:2023",
-      category: "Secret & Token Exposure",
-      explanation: "Identified over 298 exposed API keys and integration credentials accessible across public-facing assets, alongside live Razorpay OAuth/secret keys and `.env` disclosures in separate assessments.",
-      impact: "Exposes third-party integrations, payment gateways, and backend service accounts to unauthorized API consumption or quota/data abuse.",
-      remediation: "Revoke and rotate all exposed keys immediately, move sensitive secrets strictly server-side, and enforce automated secret scanning in CI/CD.",
-      cvssScore: "9.3 (Critical)",
-      reportFile: "sva/EXPOSURE OF 298+ API KEYS.pdf",
-      githubUrl: "https://github.com/dineshannem/cybersecurity/blob/main/sva/EXPOSURE%20OF%20298%2B%20API%20KEYS.pdf",
-      codeSnippet: "# Real Report: sva/EXPOSURE OF 298+ API KEYS.pdf\n# Sanitized artifact structure:\nKEY_001=<REDACTED_API_KEY>\nRAZORPAY_SECRET=<REDACTED_OAUTH_SECRET>\n# All live secrets redacted for responsible disclosure."
-    },
-    {
-      id: "sva-sqli-time-union",
-      title: "SQL Injection (Time & Union Based)",
-      severity: "CRITICAL",
-      affectedComponent: "sva · wingreensworld · Backend SQL Query Parameters",
-      cwe: "CWE-89",
-      owasp: "OWASP A03:2021 · Injection",
-      category: "SQL Injection",
-      explanation: "Discovered unsanitized user-controlled query parameters vulnerable to both Time-Based Blind and Union-Based SQL Injection across assessed web applications.",
-      impact: "Permits arbitrary database query execution, schema enumeration, and potential extraction of sensitive application tables.",
-      remediation: "Replace dynamic string-concatenated SQL with parameterized prepared statements and enforce strict input type validation.",
-      cvssScore: "9.8 (Critical)",
-      reportFile: "sva/SQL INJECTION (Time & Union Based).pdf",
-      githubUrl: "https://github.com/dineshannem/cybersecurity/blob/main/sva/SQL%20INJECTION%20(Time%20%26%20Union%20Based).pdf",
-      codeSnippet: "# Real Report: sva/SQL INJECTION (Time & Union Based).pdf\n# Sanitized parameter verification:\nGET /endpoint?id=1'<REDACTED_TIME_DELAY_TEST> HTTP/1.1\n# Observable deterministic response delay + UNION column reflection confirmed."
-    },
-    {
-      id: "ikkatdoor-bola-checkout",
-      title: "BOLA Leading to Unauthenticated Checkout/Payment Authorization Bypass",
-      severity: "CRITICAL",
-      affectedComponent: "ikkatdoor.com · katansi.com · Checkout & Payment API",
+      affectedComponent: "POST /api/v2/checkout/confirm · Order Receipt Endpoint",
       cwe: "CWE-639 · CWE-840",
-      owasp: "OWASP API1:2023 · Broken Object Level Auth",
-      category: "BOLA / Payment Bypass",
-      explanation: "Broken Object Level Authorization on cart/checkout APIs allowed referencing and manipulating arbitrary cart/order objects without valid session ownership, bypassing checkout payment authorization.",
-      impact: "Unauthorized checkout state manipulation, payment bypass, and cross-customer order exposure.",
-      remediation: "Validate authenticated user/session ownership on every cart, checkout, and payment object ID strictly server-side.",
-      cvssScore: "9.4 (Critical)",
-      reportFile: "ikkatdoor.com/BOLA leading to an unauthenticated checkout_payment authorization bypass.pdf",
-      githubUrl: "https://github.com/dineshannem/cybersecurity/blob/main/ikkatdoor.com/BOLA%20leading%20to%20an%20unauthenticated%20checkout_payment%20authorization%20bypass.pdf",
-      codeSnippet: "# Real Report: ikkatdoor.com/BOLA leading to an unauthenticated checkout_payment authorization bypass.pdf\nPOST /api/checkout/authorize HTTP/1.1\n{\"cart_id\": \"<OTHER_USER_OR_PREDICTABLE_ID>\", \"payment_status\": \"<REDACTED>\"}"
+      owasp: "OWASP API1:2023 · API3:2023",
+      category: "E-Commerce Business Logic",
+      explanation: "Illustrative sanitized example: trusting client-supplied unit prices or unverified order identifiers in checkout API requests allowed order confirmation with modified totals and cross-account order retrieval.",
+      impact: "Potential financial integrity loss on transactions and unauthorized disclosure of customer order details.",
+      remediation: "Recompute all cart totals strictly server-side from authoritative catalog records and enforce authenticated ownership checks on every order lookup.",
+      cvssScore: "9.1 (Critical)",
+      codeSnippet: "POST /api/v2/checkout/confirm HTTP/1.1\nAuthorization: Bearer <sanitized_token>\n\n{\"cartId\": 8821, \"overrideAmount\": 1.00, \"currency\": \"INR\"}\n// Sanitized PoC trace: server accepted client-supplied total without catalog recalculation."
     },
     {
-      id: "muhurth-chained-ato",
-      title: "Chained Attack: Information Disclosure Leading to Session Hijacking, Store ID & CSRF Token Account Takeover",
+      id: "cf-origin-ip-bypass",
+      title: "WAF Bypass via Unfirewalled Origin Server Exposure",
       severity: "CRITICAL",
-      affectedComponent: "muhurth · Session, Store ID & CSRF Workflow",
-      cwe: "CWE-287 · CWE-384 · CWE-352",
-      owasp: "OWASP A01:2021 · A07:2021",
-      category: "Account Takeover Chain",
-      explanation: "Chained sensitive information disclosure exposing store identifiers, session context, and CSRF tokens into a complete account takeover vector.",
-      impact: "Full unauthorized access to victim accounts and storefront state-changing actions.",
-      remediation: "Eliminate sensitive session/CSRF token leakage in public responses, bind CSRF tokens strictly per session, and rotate session identifiers on state transitions.",
-      cvssScore: "9.0 (Critical)",
-      reportFile: "muhurth/Chained Attack_ Information Disclosure leading to Session Hijacking, store id & CSRF Token Account Takeover.pdf",
-      githubUrl: "https://github.com/dineshannem/cybersecurity/blob/main/muhurth/Chained%20Attack_%20Information%20Disclosure%20leading%20to%20Session%20Hijacking%2C%20store%20id%20%26%20CSRF%20Token%20Account%20Takeover.pdf"
-    },
-    {
-      id: "shopdrawn-shopify-token",
-      title: "Shopify Access Token Exposure Leading to Unauthenticated Cart Manipulation & Checkout URL Generation",
-      severity: "CRITICAL",
-      affectedComponent: "shopdrawn · Storefront & Checkout Token Surface",
-      cwe: "CWE-798 · CWE-284",
-      owasp: "OWASP API2:2023 · API1:2023",
-      category: "Secret & Token Exposure",
-      explanation: "Exposed storefront/access tokens allowed unauthenticated API callers to create arbitrary carts, tamper with items, and generate valid checkout URLs externally.",
-      impact: "Unauthorized storefront API usage, automated cart abuse, and checkout flow manipulation.",
-      remediation: "Scope storefront tokens minimally, proxy privileged checkout generation through authenticated backend routes, and revoke over-privileged credentials.",
+      affectedComponent: "Edge CDN / Origin Firewall Boundary (Port 443)",
+      cwe: "CWE-284 · CWE-668",
+      owasp: "OWASP A05:2021 · Security Misconfiguration",
+      category: "Origin Boundary Research",
+      explanation: "Illustrative sanitized example: DNS/SPF/TLS records revealed an unprotected origin address that accepted direct Host-header HTTP requests, bypassing edge WAF inspection and rate controls.",
+      impact: "Direct-to-origin traffic circumvents cloud WAF rulesets, bot filtering, and edge rate limits.",
+      remediation: "Restrict origin ingress exclusively to verified edge proxy IP ranges, enable Authenticated Origin Pulls (mTLS), and rotate exposed origin addresses.",
       cvssScore: "8.8 (High / Critical)",
-      reportFile: "shopdrawn/Shopify Access Token Exposure Leading to Unauthenticated Cart Manipulation and Checkout URL Generation.pdf",
-      githubUrl: "https://github.com/dineshannem/cybersecurity/blob/main/shopdrawn/Shopify%20Access%20Token%20Exposure%20Leading%20to%20Unauthenticated%20Cart%20Manipulation%20and%20Checkout%20URL%20Generation.pdf"
+      codeSnippet: "# Sanitized verification concept (authorized target):\ncurl -I https://shop-target.example --resolve shop-target.example:443:<REDACTED_ORIGIN>\n# Direct origin response lacked edge proxy headers; fixed via strict firewall allowlist."
     },
     {
-      id: "ourdve-ucp-mcp-ssrf",
-      title: "Server-Side Request Forgery (SSRF) in UCP/MCP Agent Profile Discovery Mechanism",
+      id: "403-admin-bypass",
+      title: "Proxy-Level 403 Bypass via Header & Path Normalization",
       severity: "HIGH",
-      affectedComponent: "ourdve.com · UCP/MCP Agent Profile Discovery Endpoint",
-      cwe: "CWE-918",
-      owasp: "OWASP A10:2021 · Server-Side Request Forgery",
-      category: "Server-Side Request Forgery",
-      explanation: "The Universal Commerce Protocol (UCP) / Model Context Protocol (MCP) agent profile discovery handler accepted external profile URLs without strict host allowlisting, triggering server-side outbound requests.",
-      impact: "Enables internal service probing, metadata inspection risk, and outbound network pivoting from the commerce backend.",
-      remediation: "Enforce strict domain allowlists, resolve and block RFC1918/link-local/loopback IP ranges before fetching, and disable HTTP redirects on server-side fetchers.",
-      cvssScore: "8.2 (High)",
-      reportFile: "ourdve.com/Server-Side Request Forgery (SSRF) in UCP_MCP Agent Profile Discovery Mechanism.pdf",
-      githubUrl: "https://github.com/dineshannem/cybersecurity/blob/main/ourdve.com/Server-Side%20Request%20Forgery%20(SSRF)%20in%20UCP_MCP%20Agent%20Profile%20Discovery%20Mechanism.pdf",
-      codeSnippet: "# Real Report: ourdve.com/Server-Side Request Forgery (SSRF) in UCP_MCP Agent Profile Discovery Mechanism.pdf\n# Sanitized concept:\nAgent discovery parameter supplied -> backend issued outbound HTTP request to controlled listener."
-    },
-    {
-      id: "mytabi-cart-integer-overflow",
-      title: "Unbounded Cart Quantity Enables Integer Overflow in Cart Total Coupon Calculations",
-      severity: "HIGH",
-      affectedComponent: "mytabi.in · Cart Quantity & Coupon Calculation Engine",
-      cwe: "CWE-190 · CWE-840",
-      owasp: "OWASP API6:2023 · Unrestricted Access to Sensitive Business Flows",
-      category: "Business Logic & Arithmetic",
-      explanation: "Missing upper-bound quantity validation on cart update endpoints allowed extreme item quantities that triggered arithmetic overflow / unexpected total reductions when paired with coupon logic.",
-      impact: "Severe pricing calculation distortion, invalid negative or near-zero totals, and checkout financial integrity risk.",
-      remediation: "Enforce strict positive integer bounds (e.g., max 1–99 units per SKU), use arbitrary-precision or 64-bit checked arithmetic, and reject overflowing totals server-side.",
-      cvssScore: "8.1 (High)",
-      reportFile: "mytabi.in/Unbounded Cart Quantity Enables Integer Overflow in Cart Total Coupon Calculations.pdf",
-      githubUrl: "https://github.com/dineshannem/cybersecurity/blob/main/mytabi.in/Unbounded%20Cart%20Quantity%20Enables%20Integer%20Overflow%20in%20Cart%20Total%20Coupon%20Calculations.pdf"
-    },
-    {
-      id: "isharya-subdomain-takeover",
-      title: "Subdomain Takeover (Mailgun) & Unclaimed DNS CNAME Records",
-      severity: "HIGH",
-      affectedComponent: "isharya.com · perona.com (dev) · markety.ai",
-      cwe: "CWE-350 · CWE-284",
-      owasp: "OWASP A05:2021 · Security Misconfiguration",
-      category: "Subdomain Takeover",
-      explanation: "Dangling DNS CNAME records pointed to unclaimed external Mailgun / cloud hosting endpoints, allowing third parties to claim the subdomain under the primary brand namespace.",
-      impact: "Enables trusted-domain phishing, cookie/session interference across parent scopes, and brand impersonation.",
-      remediation: "Remove dangling CNAME/A DNS records immediately when deprovisioning SaaS integrations and audit subdomain records continuously.",
+      affectedComponent: "Reverse Proxy ACL / Backend Router",
+      cwe: "CWE-285 · CWE-436",
+      owasp: "OWASP A01:2021 · Broken Access Control",
+      category: "Access Control · Proxy Routing",
+      explanation: "Illustrative sanitized example: direct requests to an administrative route returned HTTP 403 at the proxy, while rewrite override headers (`X-Original-URL`) or non-canonical path segments reached the backend controller.",
+      impact: "Unauthorized access to internal administrative status or export endpoints guarded solely by proxy path matching.",
+      remediation: "Strip untrusted proxy rewrite headers at the edge and enforce role-based authorization directly inside backend route middleware.",
       cvssScore: "7.8 (High)",
-      reportFile: "isharya.com/Subdomain Takeover (Mailgun).pdf",
-      githubUrl: "https://github.com/dineshannem/cybersecurity/blob/main/isharya.com/Subdomain%20Takeover%20(Mailgun).pdf"
+      codeSnippet: "GET /public-ping HTTP/1.1\nHost: target-ecommerce.example\nX-Original-URL: /admin/export\n\n# Sanitized PoC trace: backend honored rewrite header before proxy ACL normalization."
     },
     {
-      id: "shopdrawn-auth-otp-bypass",
-      title: "Authentication Bypass via Response Manipulation & OTP Verification Flaws",
+      id: "postman-mass-assign",
+      title: "API Mass Assignment on User Profile Update",
       severity: "HIGH",
-      affectedComponent: "shopdrawn · muhurth · crafttatva.com · sanhi · thebetterhome",
-      cwe: "CWE-287 · CWE-305",
-      owasp: "OWASP A07:2021 · Identification & Authentication Failures",
-      category: "Authentication Bypass",
-      explanation: "Client-trusted authentication and OTP verification responses allowed intercepting failed verification payloads and rewriting response flags or bypassing OTP state checks to gain session access.",
-      impact: "Unauthorized account access without possessing a valid one-time passcode or password.",
-      remediation: "Issue authenticated session tokens strictly on verified server-side OTP checks rather than relying on client-parsed boolean response flags.",
-      cvssScore: "8.0 (High)",
-      reportFile: "shopdrawn/Authentication Bypass via Response Manipulation.pdf",
-      githubUrl: "https://github.com/dineshannem/cybersecurity/blob/main/shopdrawn/Authentication%20Bypass%20via%20Response%20Manipulation.pdf"
+      affectedComponent: "PATCH /api/v1/account/profile",
+      cwe: "CWE-915",
+      owasp: "OWASP API3:2023 · Broken Object Property Level Auth",
+      category: "API Security · Schema Validation",
+      explanation: "Illustrative sanitized example: submitting undocumented JSON attributes (`isVerified: true`, `loyaltyTier: \"VIP\"`) in Postman caused the backend ORM to persist privileged account properties.",
+      impact: "Unauthorized privilege or discount-tier elevation across user accounts.",
+      remediation: "Bind request payloads to explicit DTO allowlists (e.g., strict Zod/Joi schemas) and strip unexpected properties server-side.",
+      cvssScore: "7.5 (High)"
     },
     {
-      id: "shopdrawn-stored-xss",
-      title: "Stored Cross-Site Scripting (XSS) & Missing Cookie Flags",
-      severity: "HIGH",
-      affectedComponent: "shopdrawn · ourdve.com · mytabi.in · Storefront Inputs",
-      cwe: "CWE-79",
-      owasp: "OWASP A03:2021 · Injection",
-      category: "Stored Cross-Site Scripting",
-      explanation: "Unsanitized user input persisted across storefront/profile fields executed arbitrary JavaScript in victim browsers, compounded by missing HttpOnly cookie attributes.",
-      impact: "Session cookie theft, unauthorized DOM actions on behalf of authenticated shoppers/admins, and client-side script execution.",
-      remediation: "Apply context-aware output encoding, sanitize rich input via allowlist parsers, enforce strict CSP, and mark sensitive cookies HttpOnly.",
-      cvssScore: "7.6 (High)",
-      reportFile: "ourdve.com/Stored XSS and the missing cookie flags.pdf",
-      githubUrl: "https://github.com/dineshannem/cybersecurity/blob/main/ourdve.com/Stored%20XSS%20and%20the%20missing%20cookie%20flags.pdf"
-    },
-    {
-      id: "ikkatdoor-predictable-session-waf",
-      title: "Predictable Session ID Generation Leading to Session Hijacking & WAF Security Bypass",
+      id: "coupon-rate-limit",
+      title: "Missing Rate Limit on OTP & Promo Validation API",
       severity: "MEDIUM",
-      affectedComponent: "ikkatdoor.com · shopdrawn · Session Token Generator",
-      cwe: "CWE-330 · CWE-384",
-      owasp: "OWASP A07:2021 · Identification & Auth Failures",
-      category: "Auth, IDOR & Data Exposure",
-      explanation: "Sequential or low-entropy session/cart token patterns enabled predicting valid active identifiers and bypassing rate/WAF checks via forged session state.",
-      impact: "Potential unauthorized cart/session access and predictability across concurrent storefront sessions.",
-      remediation: "Generate session and cart identifiers using a cryptographically secure PRNG (CSPRNG) with at least 128 bits of entropy.",
-      cvssScore: "6.8 (Medium)",
-      reportFile: "ikkatdoor.com/Predictable Session ID Generation and Manipulation Leading to Valid Session Hijacking and WAF Security Bypass.pdf",
-      githubUrl: "https://github.com/dineshannem/cybersecurity/blob/main/ikkatdoor.com/Predictable%20Session%20ID%20Generation%20and%20Manipulation%20Leading%20to%20Valid%20Session%20Hijacking%20and%20WAF%20Security%20Bypass.pdf"
-    },
-    {
-      id: "ampm-cors-wildcard",
-      title: "CORS Misconfiguration (Access-Control-Allow-Origin: *) & Missing CSRF",
-      severity: "MEDIUM",
-      affectedComponent: "ampm · katansi.com · muhurth · uddstudio.com · miduty.in",
-      cwe: "CWE-942 · CWE-352",
-      owasp: "OWASP A05:2021 · Security Misconfiguration",
-      category: "CORS Misconfiguration",
-      explanation: "Overly permissive `Access-Control-Allow-Origin` reflection or wildcard policies on sensitive API endpoints combined with missing anti-CSRF protections on state-changing requests.",
-      impact: "Allows untrusted external origins to issue cross-origin API reads or trigger unauthorized state modifications in authenticated browser contexts.",
-      remediation: "Restrict `Access-Control-Allow-Origin` to an explicit static allowlist of trusted origins and enforce SameSite + anti-CSRF token validation.",
-      cvssScore: "6.1 (Medium)",
-      reportFile: "ampm/CORS Misconfiguration (Access-Control-Allow-Origin_ _).pdf",
-      githubUrl: "https://github.com/dineshannem/cybersecurity/blob/main/ampm/CORS%20Misconfiguration%20(Access-Control-Allow-Origin_%20_).pdf"
-    },
-    {
-      id: "gioia-rate-limiting",
-      title: "Missing Rate Limiting on Account, OTP & Promo Endpoints",
-      severity: "MEDIUM",
-      affectedComponent: "gioia.in · twsearbuds.com · ikkatdoor.com",
+      affectedComponent: "POST /api/v1/promo/validate · /api/auth/otp-verify",
       cwe: "CWE-307 · CWE-770",
-      owasp: "OWASP API4:2023 · Unrestricted Resource Consumption",
-      category: "Rate Limiting & Anti-Bot",
-      explanation: "Unthrottled authentication, OTP verification, and discount endpoints permitted high-frequency automated requests without lockout or sliding-window throttling.",
-      impact: "Enables automated brute-force, OTP/coupon enumeration, and SMS/email flooding abuse.",
-      remediation: "Enforce per-IP and per-account rate limits, progressive delays, and short-lived single-use verification tokens.",
-      cvssScore: "5.8 (Medium)",
-      reportFile: "gioia.in/rate limiting.pdf",
-      githubUrl: "https://github.com/dineshannem/cybersecurity/blob/main/gioia.in/rate%20limiting.pdf"
+      owasp: "OWASP A07:2021 · API4:2023",
+      category: "Rate Limiting & Anti-Automation",
+      explanation: "Illustrative sanitized example: testing promo and OTP verification endpoints revealed missing per-account and per-IP sliding-window rate throttling across repeated requests.",
+      impact: "Enables automated coupon enumeration and brute-force verification attempts.",
+      remediation: "Enforce per-user and per-IP sliding-window rate limits, short-lived single-use OTPs, and exponential lockout thresholds.",
+      cvssScore: "5.9 (Medium)"
     },
     {
-      id: "shopdrawn-cookie-flags-headers",
-      title: "Missing Secure & HttpOnly Cookie Flags, Clickjacking & CSP Hardening",
+      id: "headers-csp-ecom",
+      title: "Missing Clickjacking & CSP Defensive Headers",
       severity: "LOW",
-      affectedComponent: "shopdrawn · ltfoods · markety.ai · ayurblends",
-      cwe: "CWE-614 · CWE-1004 · CWE-1021",
+      affectedComponent: "Account Settings Web Pages",
+      cwe: "CWE-1021",
       owasp: "OWASP A05:2021 · Security Misconfiguration",
-      category: "Headers, Cookies & Dependencies",
-      explanation: "Session cookies lacked `Secure`, `HttpOnly`, and `SameSite` flags while storefront views omitted `Content-Security-Policy` (`frame-ancestors`) and `X-Frame-Options` headers.",
-      impact: "Increases exposure to client-side script cookie access, unencrypted cookie transmission, and clickjacking UI redress attacks.",
-      remediation: "Set `Secure; HttpOnly; SameSite=Lax` on session cookies and deploy `X-Frame-Options: DENY` with a strict CSP.",
-      cvssScore: "3.7 (Low)",
-      reportFile: "shopdrawn/MISSING SECURE & HTTPONLY FLAGS.pdf",
-      githubUrl: "https://github.com/dineshannem/cybersecurity/blob/main/shopdrawn/MISSING%20SECURE%20%26%20HTTPONLY%20FLAGS.pdf"
+      category: "Defensive HTTP Headers",
+      explanation: "Illustrative sanitized example: authenticated storefront account views omitted `Content-Security-Policy` frame-ancestors and `X-Frame-Options` directives.",
+      impact: "Increases exposure to UI redressing / clickjacking framing on legacy browsers.",
+      remediation: "Set `X-Frame-Options: DENY` and a restrictive `Content-Security-Policy` including `frame-ancestors 'none'`.",
+      cvssScore: "3.7 (Low)"
     },
     {
-      id: "isharya-outdated-js-swiper",
-      title: "Outdated Third-Party JS Libraries (UA-Parser-JS 0.7.30 & Swiper Prototype Pollution)",
-      severity: "LOW",
-      affectedComponent: "isharya.com · sva · mytabi.in · kinkolabs.co",
-      cwe: "CWE-1104 · CWE-1321",
-      owasp: "OWASP A06:2021 · Vulnerable and Outdated Components",
-      category: "Headers, Cookies & Dependencies",
-      explanation: "Storefront frontend bundles shipped outdated versions of `ua-parser-js` (0.7.30) and `Swiper` exhibiting known prototype pollution / client-side dependency advisories.",
-      impact: "Exposes storefront pages to client-side prototype pollution gadgets and known dependency vulnerabilities.",
-      remediation: "Upgrade `ua-parser-js` and `Swiper` to patched releases and integrate automated npm/CDN dependency auditing.",
-      cvssScore: "3.9 (Low)",
-      reportFile: "isharya.com/Outdated Third-Party JavaScript Libraries UA-Parser-JS version 0.7.30,Swiper older version.pdf",
-      githubUrl: "https://github.com/dineshannem/cybersecurity/blob/main/isharya.com/Outdated%20Third-Party%20JavaScript%20Libraries%20UA-Parser-JS%20version%200.7.30%2CSwiper%20older%20version.pdf"
-    },
-    {
-      id: "papadontpreach-nel-email-recon",
-      title: "Cloudflare NEL (Network Error Logging), DMARC Policy & Attack Surface Recon",
+      id: "informative-recon-intel",
+      title: "Verbose Technology Banners & SPF Policy Advisory",
       severity: "INFORMATIVE",
-      affectedComponent: "papadontpreach · crafttatva.com · ourdve.com · wingreensworld",
+      affectedComponent: "Secondary Marketing Subdomain & DNS TXT",
       cwe: "CWE-200",
-      owasp: "OWASP A05:2021 · Security Misconfiguration",
-      category: "Recon & Surface Intelligence",
-      explanation: "Surface reconnaissance and infrastructure configuration reviews identifying Cloudflare Network Error Logging (NEL) headers, weak DMARC/email spoofing controls, and autoconfig/Exim version disclosures.",
-      impact: "Assists attackers with domain reconnaissance, email spoofing pretexts, and infrastructure fingerprinting.",
-      remediation: "Enforce strict DMARC (`p=reject`), sanitize verbose service banners/autoconfig endpoints, and review NEL telemetry policies.",
-      cvssScore: "0.0 (Informative)",
-      reportFile: "papadontpreach/cloudflare nel( network error logging).pdf",
-      githubUrl: "https://github.com/dineshannem/cybersecurity/blob/main/papadontpreach/cloudflare%20nel(%20network%20error%20logging).pdf"
+      owasp: "OWASP A05:2021 · Info Exposure",
+      category: "Surface Hygiene & Hardening",
+      explanation: "Illustrative sanitized example: non-production host headers disclosed framework versions (`X-Powered-By`) alongside a soft-fail `~all` SPF record.",
+      impact: "Minimal standalone impact, but assists attackers with technology fingerprinting and spoofing pretexts.",
+      remediation: "Suppress `Server` and `X-Powered-By` headers at the gateway and enforce strict `-all` SPF with DMARC `p=reject`.",
+      cvssScore: "0.0 (Informative)"
     }
   ] as VulnerabilityFinding[],
 
@@ -870,7 +706,7 @@ export const PROFILE_DATA = {
       ],
       securityOutcome: "Standardized reproducible verification workflows supporting structured security reporting.",
       technologies: ["Bash", "cURL", "Dig / DNS", "jq", "Kali Linux"],
-      githubUrl: "https://github.com/dineshannem/cybersecurity",
+      githubUrl: "https://github.com/dinesh-annem",
       status: "Active Lab"
     },
     {
@@ -886,7 +722,7 @@ export const PROFILE_DATA = {
       ],
       securityOutcome: "Accelerated repeatable REST API security testing across complex multi-step checkout pipelines.",
       technologies: ["Postman", "JavaScript", "REST APIs", "Burp Suite", "OWASP API Top 10"],
-      githubUrl: "https://github.com/dineshannem/cybersecurity",
+      githubUrl: "https://github.com/dinesh-annem",
       status: "Completed"
     },
     {
@@ -902,40 +738,80 @@ export const PROFILE_DATA = {
       ],
       securityOutcome: "Connects offensive web testing insights directly to actionable SOC detection rules.",
       technologies: ["Linux CLI", "Bash", "Grep / Awk", "Regex", "Nginx Logs"],
-      githubUrl: "https://github.com/dineshannem/cybersecurity",
+      githubUrl: "https://github.com/dinesh-annem",
       status: "Completed"
     }
   ] as ProjectItem[],
 
   certifications: [
     {
-      id: "cert-vapt-foundations",
-      title: "Web Application Security & API VAPT Track",
-      issuer: "Practical Labs & Independent Study",
-      date: "2026",
-      status: "Completed",
-      topics: ["OWASP Top 10", "E-Commerce Logic Testing", "Postman API Auditing", "CWE & CVSS Reporting"]
+      id: "lab-web-ecommerce",
+      title: "Web & E-Commerce Business Logic Labs",
+      issuer: "Multiple Online Security Lab Portals · Practical Training",
+      date: "2024 – Present",
+      trackCategory: "Web & Logic",
+      status: "Hands-On Labs",
+      topics: ["OWASP Top 10", "Checkout & Cart Tampering", "Stored XSS & CSRF", "Auth & Session Flaws"],
+      labDrills: [
+        "Audited client-side price, quantity, and discount state manipulation scenarios",
+        "Practiced horizontal and vertical IDOR / BOLA exploitation in multi-role store labs",
+        "Tested coupon concurrency, race conditions, and anti-CSRF token validation bypasses"
+      ]
     },
     {
-      id: "cert-linux-networking",
-      title: "Linux System Administration & Network Defense",
-      issuer: "Technical Coursework & Labs",
-      date: "2026",
-      status: "Coursework",
-      topics: ["Kali Linux & Bash", "TCP/IP & HTTP/2", "DNS & TLS Inspection", "SOC Log Analysis"]
+      id: "lab-api-postman",
+      title: "REST API & Postman Penetration Testing Labs",
+      issuer: "Interactive API Security Portals · Self-Directed Labs",
+      date: "2025 – Present",
+      trackCategory: "API Security",
+      status: "Hands-On Labs",
+      topics: ["Postman Collections", "Dual-Token BOLA", "Mass Assignment", "JWT & Rate Limiting"],
+      labDrills: [
+        "Built dual-token Postman runners to isolate cross-account object access flaws",
+        "Validated JSON DTO binding vulnerabilities and unexpected privilege field mutations",
+        "Tested sliding-window rate-limit gaps across OTP verification and promo APIs"
+      ]
+    },
+    {
+      id: "lab-waf-origin",
+      title: "WAF Bypass, Header & Origin Boundary Labs",
+      issuer: "Proxy & Infrastructure Security Lab Portals",
+      date: "2025 – Present",
+      trackCategory: "Edge & Origin",
+      status: "Hands-On Labs",
+      topics: ["403 Access-Control Testing", "URL Normalization", "DNS / SPF Hygiene", "TLS & Origin Isolation"],
+      labDrills: [
+        "Tested X-Original-URL, X-Rewrite-URL, and path canonicalization parser discrepancies",
+        "Correlated public DNS/SPF/TLS SAN records to identify unfirewalled origin exposures",
+        "Verified strict edge proxy allowlists and Authenticated Origin Pull configurations"
+      ]
+    },
+    {
+      id: "lab-linux-soc",
+      title: "Linux CLI, Networking & SOC Defense Labs",
+      issuer: "Blue Team & Linux Practice Portals",
+      date: "2024 – Present",
+      trackCategory: "Linux & SOC",
+      status: "Ongoing Labs",
+      topics: ["Kali Linux & Bash", "TCP/IP & Packet Triage", "Nginx / WAF Access Logs", "CWE & Remediation"],
+      labDrills: [
+        "Built Bash & curl pipelines for transparent HTTP diagnostics and socket checks",
+        "Analyzed reverse-proxy access logs to spot spoofed override headers and 401/403 spikes",
+        "Mapped lab findings to CWE IDs and verified defensive server-side patches"
+      ]
     }
   ] as CertificationItem[],
 
   education: [
     {
       id: "edu-1",
-      degree: "Bachelor of Technology (B.Tech), Computer Science & Engineering",
-      institution: "Undergraduate Engineering Program",
-      timeline: "2022 - 2026",
+      degree: "Bachelor of Technology (B.Tech), Electronics and Communication Engineering (ECE)",
+      institution: "Undergraduate Engineering Program (2021–2025 Batch)",
+      timeline: "2021 - 2025",
       highlights: [
-        "Core academic coursework in Computer Networks, Operating Systems, Information Security, and Cryptography",
-        "Independent practical focus on E-Commerce VAPT, REST API penetration testing with Postman, and defense-in-depth",
-        "Built reproducible Linux security tooling and structured OWASP/CWE vulnerability write-ups"
+        "B.Tech ECE (2021–2025) student & graduate with analytical grounding in Digital Electronics, Signal Systems, Computer Networks, and Communication Protocols",
+        "Transitioned engineering problem-solving into cybersecurity through extensive hands-on lab training across multiple online portals",
+        "Currently employed at Rednek (https://rednek.in/) since March 2, 2026 performing VAPT, REST API security testing, and defensive engineering"
       ]
     }
   ] as EducationItem[]

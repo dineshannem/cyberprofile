@@ -1,8 +1,9 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Terminal, Play, Trash2, CheckCircle2 } from 'lucide-react';
+import { Terminal, Play, Trash2, CheckCircle2, Award, Sparkles } from 'lucide-react';
 import { PROFILE_DATA } from '../data/profile';
 import { calculateCybersecurityExperience } from '../utils/experience';
+import { FUNNY_QUESTS, BONUS_FUNNY_COMMANDS, GRAND_REWARD } from '../data/funnyQuests';
 
 interface TerminalHistoryItem {
   id: string;
@@ -10,18 +11,26 @@ interface TerminalHistoryItem {
   output: string | React.ReactNode;
 }
 
-export const LinuxTerminal: React.FC = () => {
+interface LinuxTerminalProps {
+  unlockedQuests?: string[];
+  onUnlockQuest?: (cmd: string) => void;
+}
+
+export const LinuxTerminal: React.FC<LinuxTerminalProps> = ({
+  unlockedQuests = [],
+  onUnlockQuest
+}) => {
   const [inputVal, setInputVal] = useState('');
   const [history, setHistory] = useState<TerminalHistoryItem[]>([
     {
       id: 'init-1',
       command: 'whoami',
-      output: `${PROFILE_DATA.personal.fullName} — ${PROFILE_DATA.personal.primaryTitle}`
+      output: `${PROFILE_DATA.personal.fullName} — Employee @ Rednek (rednek.in) · B.Tech ECE (2021–2025)`
     },
     {
       id: 'init-2',
       command: 'reports',
-      output: '168 Real Reports Across 34 Scopes (github.com/dineshannem/cybersecurity) — WAF Bypass, SQLi, BOLA, SSRF, Integer Overflow & Secret Exposure'
+      output: 'E-Commerce Web & REST API VAPT coverage since March 2, 2026 · Try funny commands: coffee, hackerman, ece, employee, pizza!'
     }
   ]);
 
@@ -34,93 +43,215 @@ export const LinuxTerminal: React.FC = () => {
   }, [history]);
 
   const handleCommandSubmit = (cmdToRun?: string) => {
-    const cmd = (cmdToRun || inputVal).trim().toLowerCase();
+    const raw = (cmdToRun || inputVal).trim();
+    const cmd = raw.toLowerCase();
     if (!cmd) return;
 
     let outputResult: string | React.ReactNode = '';
 
-    switch (cmd) {
-      case 'help':
-        outputResult = (
-          <div className="space-y-1 text-slate-300">
-            <div>Available Commands:</div>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-1 text-emerald-400 pl-2">
-              <span>whoami</span>
-              <span>reports</span>
-              <span>postman</span>
-              <span>bypass</span>
-              <span>recon</span>
-              <span>experience</span>
-              <span>tools</span>
-              <span>contact</span>
-              <span>logs</span>
-              <span>clear</span>
-              <span>help</span>
+    // Check 5 funny quest commands first
+    const matchedQuest = FUNNY_QUESTS.find(q => q.cmd === cmd);
+    if (matchedQuest) {
+      const alreadyUnlocked = unlockedQuests.includes(matchedQuest.cmd);
+      onUnlockQuest?.(matchedQuest.cmd);
+      const nextCount = alreadyUnlocked ? unlockedQuests.length : unlockedQuests.length + 1;
+
+      outputResult = (
+        <div className="space-y-1">
+          {matchedQuest.outputLines.map((line, idx) => (
+            <div
+              key={idx}
+              className={
+                line.tone === 'amber'
+                  ? 'text-amber-300'
+                  : line.tone === 'rose'
+                    ? 'text-rose-400'
+                    : line.tone === 'cyan'
+                      ? 'text-cyan-300'
+                      : line.tone === 'emerald'
+                        ? 'text-emerald-400 font-semibold'
+                        : 'text-slate-300'
+              }
+            >
+              {line.text}
             </div>
+          ))}
+          <div className="text-[11px] text-cyan-300 pt-1">
+            Quest Progress: {Math.min(nextCount, FUNNY_QUESTS.length)}/{FUNNY_QUESTS.length} funny badges unlocked
+            {nextCount >= FUNNY_QUESTS.length ? ' — GRAND TROPHY EARNED! Type "rewards" to inspect.' : ''}
           </div>
-        );
-        break;
+        </div>
+      );
+    } else if (cmd.startsWith('rm ')) {
+      outputResult = (
+        <div className="space-y-0.5">
+          {BONUS_FUNNY_COMMANDS.rm.map((line, i) => (
+            <div key={i} className={line.tone === 'rose' ? 'text-rose-400' : 'text-emerald-400'}>
+              {line.text}
+            </div>
+          ))}
+        </div>
+      );
+    } else if (cmd in BONUS_FUNNY_COMMANDS) {
+      outputResult = (
+        <div className="space-y-0.5">
+          {BONUS_FUNNY_COMMANDS[cmd].map((line, i) => (
+            <div
+              key={i}
+              className={
+                line.tone === 'amber'
+                  ? 'text-amber-300'
+                  : line.tone === 'rose'
+                    ? 'text-rose-400'
+                    : line.tone === 'cyan'
+                      ? 'text-cyan-300'
+                      : 'text-emerald-400'
+              }
+            >
+              {line.text}
+            </div>
+          ))}
+        </div>
+      );
+    } else {
+      switch (cmd) {
+        case 'help':
+          outputResult = (
+            <div className="space-y-1.5 text-slate-300">
+              <div>Available Commands:</div>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-1 text-emerald-400 pl-2">
+                <span>whoami</span>
+                <span>rednek</span>
+                <span>training</span>
+                <span>reports</span>
+                <span>postman</span>
+                <span>bypass</span>
+                <span>recon</span>
+                <span>experience</span>
+                <span>tools</span>
+                <span>contact</span>
+                <span>logs</span>
+                <span>clear</span>
+              </div>
+              <div className="text-amber-300 pt-1">Funny Cybersecurity Quests (Unlock Rewards!):</div>
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-1 text-cyan-300 pl-2">
+                <span>coffee</span>
+                <span>hackerman</span>
+                <span>ece</span>
+                <span>employee</span>
+                <span>pizza</span>
+                <span>bug</span>
+                <span>ping</span>
+                <span>rewards</span>
+              </div>
+            </div>
+          );
+          break;
 
-      case 'whoami':
-        outputResult = `${PROFILE_DATA.personal.fullName} — ${PROFILE_DATA.personal.primaryTitle}`;
-        break;
+        case 'rewards':
+          outputResult = (
+            <div className="space-y-1 text-slate-300">
+              <div className="text-emerald-400 font-bold">
+                Funny Cybersecurity Badges: {unlockedQuests.length}/{FUNNY_QUESTS.length} Unlocked
+              </div>
+              {FUNNY_QUESTS.map(q => {
+                const done = unlockedQuests.includes(q.cmd);
+                return (
+                  <div key={q.cmd} className={done ? 'text-cyan-300' : 'text-[#94a3b8]'}>
+                    {done ? '[UNLOCKED]' : '[LOCKED]  '} ${q.cmd.padEnd(10)} {'->'} {q.badgeTitle} ({q.rewardNote})
+                  </div>
+                );
+              })}
+              {unlockedQuests.length === FUNNY_QUESTS.length && (
+                <div className="text-amber-300 font-bold pt-1">
+                  TROPHY UNLOCKED: {GRAND_REWARD.title} · Voucher: {GRAND_REWARD.voucherCode}
+                </div>
+              )}
+            </div>
+          );
+          break;
 
-      case 'reports':
-        outputResult = '168 Real Reports in github.com/dineshannem/cybersecurity | Top Findings: 000→200 WAF Bypass, 298+ API Keys, SQLi (Time/Union), Checkout BOLA, UCP/MCP SSRF, Cart Integer Overflow & Subdomain Takeover.';
-        break;
+        case 'whoami':
+          outputResult = `${PROFILE_DATA.personal.fullName} — Employee @ Rednek (https://rednek.in/) · B.Tech ECE (2021–2025)`;
+          break;
 
-      case 'postman':
-        outputResult = 'Postman API Pentesting: Collection fuzzing, dual-token BOLA/IDOR validation, mass assignment testing, checkout tampering & rate-limit auditing.';
-        break;
+        case 'rednek':
+          outputResult = (
+            <span>
+              Working as an Employee at <strong className="text-emerald-400">Rednek</strong> since March 2, 2026 —{' '}
+              <a
+                href={PROFILE_DATA.personal.companyWebsite}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-cyan-300 underline"
+              >
+                https://rednek.in/
+              </a>
+            </span>
+          );
+          break;
 
-      case 'bypass':
-        outputResult = '403 & WAF Bypass Techniques: X-Original-URL / X-Rewrite-URL / X-Forwarded-For spoofing, path normalization (..;/, %2e), HTTP verb tampering & Cloudflare Origin IP discovery.';
-        break;
+        case 'training':
+          outputResult = 'Hands-on training completed across multiple security lab portals (Web Logic, Postman API, WAF/Origin Bypass, Linux & SOC). No formal certifications claimed.';
+          break;
 
-      case 'recon':
-        outputResult = 'Scroll to #user-recon or inspect /api/recon for live IP validation, Cloudflare/proxy trace, PTR reverse DNS, and visitor telemetry.';
-        break;
+        case 'reports':
+          outputResult = 'Active VAPT & Security Research since March 2, 2026 | Focus: E-Commerce Web Applications & REST APIs | Tiers: Critical, High, Medium, Low & Informative';
+          break;
 
-      case 'experience':
-        outputResult = `Active Duration: ${exp.formatted} (${exp.sinceText}) — ${exp.totalDays} Total Days`;
-        break;
+        case 'postman':
+          outputResult = 'Postman API Pentesting: Collection fuzzing, dual-token BOLA/IDOR validation, mass assignment testing, checkout tampering & rate-limit auditing.';
+          break;
 
-      case 'skills':
-        outputResult = 'E-Commerce VAPT · Postman API Pentesting · Cloudflare Origin IP Recon · 403 Bypass · OWASP Top 10 · SOC Log Analysis · Linux Bash';
-        break;
+        case 'bypass':
+          outputResult = '403 & WAF Bypass Techniques: X-Original-URL / X-Rewrite-URL / X-Forwarded-For spoofing, path normalization (..;/, %2e), HTTP verb tampering & Origin IP boundary audits.';
+          break;
 
-      case 'tools':
-        outputResult = 'Postman · Burp Suite · Cloudflare Origin Finder · 403 Bypass Tools · Nmap · Nuclei · Wireshark · Kali Linux';
-        break;
+        case 'recon':
+          outputResult = 'Scroll to #user-recon or inspect /api/recon for live IP validation, Cloudflare/proxy trace, PTR reverse DNS, and visitor telemetry.';
+          break;
 
-      case 'contact':
-        outputResult = `Email: ${PROFILE_DATA.personal.email}`;
-        break;
+        case 'experience':
+          outputResult = `Active Duration: ${exp.formatted} (${exp.sinceText} @ Rednek) — ${exp.totalDays} Total Days`;
+          break;
 
-      case 'logs': {
-        const nowIso = new Date().toISOString();
-        outputResult = (
-          <div className="text-slate-400 space-y-0.5 text-[11px] tabular-nums">
-            <div>[{nowIso}] [INFO] Auth & WAF log parser active (/var/log/nginx/access.log)</div>
-            <div>[{nowIso}] [NOTICE] Direct-to-origin IP verification & Host-header check completed</div>
-            <div>[{nowIso}] [SUCCESS] 150+ sanitized e-commerce security findings indexed</div>
-          </div>
-        );
-        break;
+        case 'skills':
+          outputResult = 'E-Commerce VAPT · Postman API Pentesting · Origin Boundary Recon · 403 Bypass · OWASP Top 10 · SOC Log Analysis · Linux Bash';
+          break;
+
+        case 'tools':
+          outputResult = 'Postman · Burp Suite · OWASP ZAP · DNS/TLS Inspectors · Nmap · Nuclei · Wireshark · Kali Linux';
+          break;
+
+        case 'contact':
+          outputResult = `Email: ${PROFILE_DATA.personal.email} · Company: https://rednek.in/`;
+          break;
+
+        case 'logs': {
+          const nowIso = new Date().toISOString();
+          outputResult = (
+            <div className="text-slate-400 space-y-0.5 text-[11px] tabular-nums">
+              <div>[{nowIso}] [INFO] Auth & WAF log parser active (/var/log/nginx/access.log)</div>
+              <div>[{nowIso}] [NOTICE] Direct-to-origin IP verification & Host-header check completed</div>
+              <div>[{nowIso}] [SUCCESS] Sanitized e-commerce & API security write-ups indexed</div>
+            </div>
+          );
+          break;
+        }
+
+        case 'clear':
+          setHistory([]);
+          setInputVal('');
+          return;
+
+        default:
+          outputResult = `command not found: '${cmd}'. Type 'help' or run funny commands like 'coffee', 'hackerman', 'ece', 'employee', 'pizza'.`;
+          break;
       }
-
-      case 'clear':
-        setHistory([]);
-        setInputVal('');
-        return;
-
-      default:
-        outputResult = `command not found: '${cmd}'. Type 'help' for available security commands.`;
-        break;
     }
 
     const nextId = `cmd-${cmdCounterRef.current++}`;
-    setHistory(prev => [...prev, { id: nextId, command: cmd, output: outputResult }]);
+    setHistory(prev => [...prev, { id: nextId, command: raw, output: outputResult }]);
     setInputVal('');
   };
 
@@ -145,7 +276,7 @@ export const LinuxTerminal: React.FC = () => {
             </h2>
           </div>
           <p className="text-xs font-mono text-[#94a3b8] max-w-md">
-            Primary workstation for Postman/Newman automation, Cloudflare origin IP tracing, 403 bypass scripts, and log triage.
+            Primary workstation at Rednek (rednek.in) for Postman/Newman automation, origin IP tracing, 403 bypass scripts, and log triage.
           </p>
         </motion.div>
 
@@ -186,28 +317,35 @@ export const LinuxTerminal: React.FC = () => {
           className="bg-[#0f0f12] border border-[#1f1f23] rounded overflow-hidden font-mono text-xs"
         >
           {/* Header Bar */}
-          <div className="bg-[#050505] border-b border-[#1f1f23] px-4 py-3 flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <span className="w-3 h-3 rounded-full bg-rose-500/80 inline-block" />
-              <span className="w-3 h-3 rounded-full bg-amber-500/80 inline-block" />
-              <span className="w-3 h-3 rounded-full bg-emerald-500/80 inline-block" />
-              <span className="text-[#94a3b8] ml-2 font-semibold">dinesh@recon-lab:~</span>
+          <div className="bg-[#050505] border-b border-[#1f1f23] px-4 py-3 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="w-3 h-3 rounded-full bg-rose-500/80 inline-block shrink-0" />
+              <span className="w-3 h-3 rounded-full bg-amber-500/80 inline-block shrink-0" />
+              <span className="w-3 h-3 rounded-full bg-emerald-500/80 inline-block shrink-0" />
+              <span className="text-[#94a3b8] ml-2 font-semibold truncate">dinesh@rednek-ece:~</span>
             </div>
 
-            <motion.button
-              whileTap={{ scale: 0.94 }}
-              onClick={() => handleCommandSubmit('clear')}
-              className="px-2.5 py-1 rounded bg-[#0f0f12] border border-[#1f1f23] text-[#94a3b8] hover:text-white flex items-center gap-1 text-[11px] cursor-pointer"
-            >
-              <Trash2 className="w-3 h-3" />
-              <span>Clear</span>
-            </motion.button>
+            <div className="flex items-center gap-2 shrink-0">
+              <span className="px-2.5 py-1 rounded bg-[#0f0f12] border border-emerald-500/30 text-emerald-400 text-[11px] flex items-center gap-1.5 tabular-nums">
+                <Award className="w-3.5 h-3.5" />
+                <span>Quests: {unlockedQuests.length}/{FUNNY_QUESTS.length}</span>
+              </span>
+
+              <motion.button
+                whileTap={{ scale: 0.94 }}
+                onClick={() => handleCommandSubmit('clear')}
+                className="px-2.5 py-1 rounded bg-[#0f0f12] border border-[#1f1f23] text-[#94a3b8] hover:text-white flex items-center gap-1 text-[11px] cursor-pointer"
+              >
+                <Trash2 className="w-3 h-3" />
+                <span>Clear</span>
+              </motion.button>
+            </div>
           </div>
 
           {/* Terminal Console Output */}
           <div className="p-5 space-y-4 max-h-[360px] overflow-y-auto bg-[#050505]">
             <div className="text-[#94a3b8] text-[11px]">
-              Linux Security Environment (GNU/Linux x86_64) — Type <span className="text-emerald-400 font-bold">help</span> for commands.
+              Linux Security Environment (B.Tech ECE · Rednek Employee) — Type <span className="text-emerald-400 font-bold">help</span> or run all 5 funny quest commands (<span className="text-cyan-300">coffee, hackerman, ece, employee, pizza</span>) for a reward!
             </div>
 
             <AnimatePresence initial={false}>
@@ -221,7 +359,7 @@ export const LinuxTerminal: React.FC = () => {
                   className="space-y-1"
                 >
                   <div className="flex items-center gap-2 text-slate-300">
-                    <span className="text-emerald-400">dinesh@recon-lab:~$</span>
+                    <span className="text-emerald-400">dinesh@rednek-ece:~$</span>
                     <span className="text-cyan-300 font-semibold">{item.command}</span>
                   </div>
                   <div className="pl-4 text-slate-300 font-mono text-xs">
@@ -239,12 +377,12 @@ export const LinuxTerminal: React.FC = () => {
               }}
               className="flex items-center gap-2 pt-2"
             >
-              <span className="text-emerald-400 font-bold">dinesh@recon-lab:~$</span>
+              <span className="text-emerald-400 font-bold">dinesh@rednek-ece:~$</span>
               <input
                 type="text"
                 value={inputVal}
                 onChange={e => setInputVal(e.target.value)}
-                placeholder="type 'reports', 'postman', 'bypass', 'recon', 'help'..."
+                placeholder="try 'coffee', 'hackerman', 'ece', 'employee', 'pizza', or 'help'..."
                 className="bg-transparent border-none outline-none text-cyan-300 flex-1 font-mono text-xs focus:ring-0"
               />
               <motion.button
@@ -260,20 +398,59 @@ export const LinuxTerminal: React.FC = () => {
             <div ref={terminalEndRef} />
           </div>
 
-          {/* Quick Buttons Bar with Tactile Keycap Feedback */}
-          <div className="bg-[#050505] border-t border-[#1f1f23] p-3 flex flex-wrap items-center gap-2">
-            <span className="text-[11px] text-[#94a3b8] font-bold mr-1">Quick Run:</span>
-            {['whoami', 'reports', 'postman', 'bypass', 'recon', 'experience', 'tools', 'logs', 'contact', 'help'].map(cmd => (
-              <motion.button
-                key={cmd}
-                whileHover={{ y: -1 }}
-                whileTap={{ scale: 0.93 }}
-                onClick={() => handleCommandSubmit(cmd)}
-                className="px-2.5 py-1 rounded bg-[#0f0f12] hover:bg-[#141418] border border-[#1f1f23] hover:border-emerald-500/40 text-slate-300 hover:text-emerald-400 text-[11px] transition-colors cursor-pointer"
-              >
-                ${cmd}
-              </motion.button>
-            ))}
+          {/* Quick Buttons Bar: Security & Funny Quest Commands */}
+          <div className="bg-[#050505] border-t border-[#1f1f23] p-3 space-y-2.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[11px] text-amber-300 font-bold mr-1 flex items-center gap-1">
+                <Sparkles className="w-3.5 h-3.5" />
+                Funny Quests:
+              </span>
+              {FUNNY_QUESTS.map(q => {
+                const done = unlockedQuests.includes(q.cmd);
+                return (
+                  <motion.button
+                    key={q.cmd}
+                    whileHover={{ y: -1 }}
+                    whileTap={{ scale: 0.93 }}
+                    onClick={() => handleCommandSubmit(q.cmd)}
+                    className={`px-2.5 py-1 rounded border text-[11px] transition-colors cursor-pointer flex items-center gap-1 ${
+                      done
+                        ? 'bg-emerald-500/15 border-emerald-500/50 text-emerald-300'
+                        : 'bg-[#0f0f12] hover:bg-[#141418] border-amber-500/35 hover:border-amber-400 text-amber-200'
+                    }`}
+                  >
+                    <span>${q.cmd}</span>
+                    {done && <CheckCircle2 className="w-3 h-3 text-emerald-400" />}
+                  </motion.button>
+                );
+              })}
+              {['bug', 'ping', 'rewards'].map(cmd => (
+                <motion.button
+                  key={cmd}
+                  whileHover={{ y: -1 }}
+                  whileTap={{ scale: 0.93 }}
+                  onClick={() => handleCommandSubmit(cmd)}
+                  className="px-2.5 py-1 rounded bg-[#0f0f12] hover:bg-[#141418] border border-[#1f1f23] hover:border-cyan-500/40 text-cyan-300 text-[11px] transition-colors cursor-pointer"
+                >
+                  ${cmd}
+                </motion.button>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#1f1f23]/60">
+              <span className="text-[11px] text-[#94a3b8] font-bold mr-1">Core CLI:</span>
+              {['whoami', 'rednek', 'training', 'reports', 'postman', 'bypass', 'recon', 'experience', 'tools', 'logs', 'help'].map(cmd => (
+                <motion.button
+                  key={cmd}
+                  whileHover={{ y: -1 }}
+                  whileTap={{ scale: 0.93 }}
+                  onClick={() => handleCommandSubmit(cmd)}
+                  className="px-2.5 py-1 rounded bg-[#0f0f12] hover:bg-[#141418] border border-[#1f1f23] hover:border-emerald-500/40 text-slate-300 hover:text-emerald-400 text-[11px] transition-colors cursor-pointer"
+                >
+                  ${cmd}
+                </motion.button>
+              ))}
+            </div>
           </div>
         </motion.div>
       </div>

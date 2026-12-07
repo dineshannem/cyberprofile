@@ -103,8 +103,19 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({ isOpen, onClose }) => 
 
         {/* Resume Overview Content */}
         <div className="space-y-4 text-xs">
-          <div className="p-3 rounded bg-[#050505] border border-[#1f1f23] flex items-center justify-between text-slate-300">
-            <span>Cybersecurity Experience:</span>
+          <div className="p-3 rounded bg-[#050505] border border-[#1f1f23] flex flex-wrap items-center justify-between gap-2 text-slate-300">
+            <span>
+              Employee @ Rednek (
+              <a
+                href={PROFILE_DATA.personal.companyWebsite}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-cyan-300 hover:underline"
+              >
+                rednek.in
+              </a>
+              ):
+            </span>
             <strong className="text-emerald-400 font-bold tabular-nums">{exp.formatted}</strong>
           </div>
 
@@ -118,19 +129,19 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({ isOpen, onClose }) => 
           </div>
 
           <div className="space-y-1 text-slate-300 font-sans">
-            <div className="font-mono text-[10px] text-[#94a3b8] uppercase font-bold">Key Domains:</div>
+            <div className="font-mono text-[10px] text-[#94a3b8] uppercase font-bold">Key Domains & Credentials:</div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-mono">
               <div className="p-2.5 bg-[#050505] rounded border border-[#1f1f23] text-emerald-300">
-                ✓ E-Commerce VAPT (150+ Self-Reported)
+                ✓ E-Commerce & Web VAPT
               </div>
               <div className="p-2.5 bg-[#050505] rounded border border-[#1f1f23] text-emerald-300">
                 ✓ Postman REST API Testing
               </div>
               <div className="p-2.5 bg-[#050505] rounded border border-[#1f1f23] text-emerald-300">
-                ✓ Bypass & Origin Boundary Research
+                ✓ Multi-Portal Hands-On Lab Training
               </div>
               <div className="p-2.5 bg-[#050505] rounded border border-[#1f1f23] text-emerald-300">
-                ✓ Linux CLI & SOC Log Analysis
+                ✓ B.Tech ECE (2021–2025)
               </div>
             </div>
           </div>

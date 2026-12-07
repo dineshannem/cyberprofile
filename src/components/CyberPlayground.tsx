@@ -16,23 +16,31 @@ import {
   ScanLine,
   Sparkles,
   CornerDownLeft,
-  Shuffle
+  Trophy,
+  Award,
+  CheckCircle2,
+  Lock,
+  Copy,
+  Check
 } from 'lucide-react';
 import {
   EnvironmentConfig,
   PLAYGROUND_THEMES,
   PlaygroundThemeId,
   getPlaygroundThemeMeta,
-  pickRandomPlaygroundTheme,
   resolvePlaygroundThemeInput
 } from '../data/playgroundThemes';
 import { PROFILE_DATA } from '../data/profile';
 import { calculateCybersecurityExperience } from '../utils/experience';
+import { FUNNY_QUESTS, BONUS_FUNNY_COMMANDS, GRAND_REWARD } from '../data/funnyQuests';
 
 interface CyberPlaygroundProps {
   envConfig: EnvironmentConfig;
   onChangeConfig: React.Dispatch<React.SetStateAction<EnvironmentConfig>>;
   onResetConfig: () => void;
+  unlockedQuests?: string[];
+  onUnlockQuest?: (cmd: string) => void;
+  onResetQuests?: () => void;
 }
 
 interface TerminalLine {
@@ -44,6 +52,8 @@ interface TerminalLine {
 const COMMAND_LIST = [
   'help',
   'whoami',
+  'rednek',
+  'training',
   'date',
   'neofetch',
   'about',
@@ -61,7 +71,15 @@ const COMMAND_LIST = [
   'banner',
   'theme',
   'joke',
-  'quote'
+  'quote',
+  'coffee',
+  'hackerman',
+  'ece',
+  'employee',
+  'pizza',
+  'bug',
+  'ping',
+  'rewards'
 ] as const;
 
 const CYBER_JOKES = [
@@ -89,7 +107,10 @@ const BOOT_SEQUENCE: Array<{ text: string; tone: TerminalLine['tone']; delayMs: 
 export const CyberPlayground: React.FC<CyberPlaygroundProps> = ({
   envConfig,
   onChangeConfig,
-  onResetConfig
+  onResetConfig,
+  unlockedQuests = [],
+  onUnlockQuest,
+  onResetQuests
 }) => {
   const sectionRef = useRef<HTMLElement | null>(null);
   const terminalBodyRef = useRef<HTMLDivElement | null>(null);
@@ -117,6 +138,9 @@ export const CyberPlayground: React.FC<CyberPlaygroundProps> = ({
     y: 50,
     active: false
   });
+  const [isInputFocused, setIsInputFocused] = useState(false);
+
+  const [copiedVoucher, setCopiedVoucher] = useState(false);
 
   const jokeIdxRef = useRef(0);
   const quoteIdxRef = useRef(0);
@@ -305,22 +329,10 @@ export const CyberPlayground: React.FC<CyberPlaygroundProps> = ({
   };
 
   const applyTheme = useCallback(
-    (themeId: PlaygroundThemeId, keepAutoCycle = false) => {
+    (themeId: PlaygroundThemeId) => {
       onChangeConfig(prev => ({
         ...prev,
-        theme: themeId,
-        autoRandomTheme: keepAutoCycle
-      }));
-    },
-    [onChangeConfig]
-  );
-
-  const shuffleThemeNow = useCallback(
-    (keepAutoCycle = true) => {
-      onChangeConfig(prev => ({
-        ...prev,
-        theme: pickRandomPlaygroundTheme(prev.theme),
-        autoRandomTheme: keepAutoCycle
+        theme: themeId
       }));
     },
     [onChangeConfig]
@@ -368,27 +380,101 @@ export const CyberPlayground: React.FC<CyberPlaygroundProps> = ({
       const cmd = cmdRaw.toLowerCase();
       const arg = args.join(' ').toLowerCase();
 
+      if (cmdRaw.toLowerCase() === 'rm') {
+        appendLines(BONUS_FUNNY_COMMANDS.rm);
+        return;
+      }
+
+      const matchedQuest = FUNNY_QUESTS.find(q => q.cmd === cmd);
+      if (matchedQuest) {
+        const alreadyUnlocked = unlockedQuests.includes(matchedQuest.cmd);
+        onUnlockQuest?.(matchedQuest.cmd);
+        const totalUnlocked = alreadyUnlocked ? unlockedQuests.length : unlockedQuests.length + 1;
+        playClickTone(820, 0.06);
+        window.setTimeout(() => playClickTone(1040, 0.08), 80);
+
+        appendLines([
+          ...matchedQuest.outputLines,
+          {
+            text: `Quest Progress: ${Math.min(totalUnlocked, FUNNY_QUESTS.length)}/${FUNNY_QUESTS.length} funny cybersecurity badges collected.${totalUnlocked >= FUNNY_QUESTS.length ? ' [5/5 TROPHY UNLOCKED BELOW!]' : ''}`,
+            tone: 'cyan'
+          }
+        ]);
+        return;
+      }
+
+      if (cmd === 'bug' || cmd === 'ping') {
+        appendLines(BONUS_FUNNY_COMMANDS[cmd]);
+        return;
+      }
+
       switch (cmd) {
         case 'help':
           appendLines([
             { text: 'AVAILABLE PLAYGROUND COMMANDS (SIMULATED FRONTEND SHELL):', tone: 'cyan' },
-            { text: '  help       whoami     date       neofetch   about', tone: 'emerald' },
-            { text: '  skills     tools      reports    scan       matrix', tone: 'emerald' },
-            { text: '  hack       firewall   network    clear      exit', tone: 'emerald' },
-            { text: '  sudo       banner     theme      joke       quote', tone: 'emerald' },
+            { text: '  help       whoami     rednek     training   date', tone: 'emerald' },
+            { text: '  neofetch   about      skills     tools      reports', tone: 'emerald' },
+            { text: '  scan       matrix     hack       firewall   network', tone: 'emerald' },
+            { text: '  clear      exit       sudo       banner     theme', tone: 'emerald' },
+            { text: '  joke       quote      rewards', tone: 'emerald' },
+            { text: 'FUNNY CYBER QUESTS (Unlock Badges & Completion Reward!):', tone: 'amber' },
+            { text: '  coffee     hackerman  ece        employee   pizza     bug     ping', tone: 'cyan' },
             {
-              text: "Tip: Try 'theme cyberpunk', 'theme server', 'theme random', 'theme auto', or 'theme default'.",
+              text: "Tip: Complete all 5 funny quests above or run 'theme cyberpunk'!",
               tone: 'muted'
             }
           ]);
           break;
 
+        case 'rewards':
+          appendLines([
+            {
+              text: `FUNNY QUEST BADGES (${unlockedQuests.length}/${FUNNY_QUESTS.length} UNLOCKED):`,
+              tone: 'cyan'
+            },
+            ...FUNNY_QUESTS.map(q => ({
+              text: `${unlockedQuests.includes(q.cmd) ? '[OK]    ' : '[LOCKED]'} $ ${q.cmd.padEnd(10)} — ${q.badgeTitle}: ${q.rewardNote}`,
+              tone: (unlockedQuests.includes(q.cmd) ? 'emerald' : 'muted') as TerminalLine['tone']
+            })),
+            ...(unlockedQuests.length >= FUNNY_QUESTS.length
+              ? [
+                  {
+                    text: `GRAND TROPHY: ${GRAND_REWARD.title} · Voucher: ${GRAND_REWARD.voucherCode}`,
+                    tone: 'amber' as TerminalLine['tone']
+                  }
+                ]
+              : [
+                  {
+                    text: 'Complete all 5 quest commands to claim the Grand Localhost Trophy!',
+                    tone: 'amber' as TerminalLine['tone']
+                  }
+                ])
+          ]);
+          break;
+
         case 'whoami':
           appendLines([
-            { text: 'Cybersecurity Engineer', tone: 'cyan' },
-            { text: 'VAPT Researcher', tone: 'white' },
-            { text: 'Penetration Tester', tone: 'white' },
-            { text: 'Linux Enthusiast', tone: 'emerald' }
+            { text: 'Annem Dinesh Kumar Reddy — Cybersecurity & VAPT Engineer', tone: 'cyan' },
+            { text: 'Company   : Employee @ Rednek (https://rednek.in/) · Since March 2, 2026', tone: 'emerald' },
+            { text: 'Education : B.Tech ECE (2021–2025)', tone: 'white' },
+            { text: 'Training  : Practical labs across multiple security portals', tone: 'white' }
+          ]);
+          break;
+
+        case 'rednek':
+          appendLines([
+            { text: 'Employer  : Rednek (Full-Time Employee)', tone: 'cyan' },
+            { text: 'Website   : https://rednek.in/', tone: 'emerald' },
+            { text: 'Active    : Since March 2, 2026', tone: 'white' },
+            { text: 'Role      : Cybersecurity Engineer · VAPT & API Security', tone: 'white' }
+          ]);
+          break;
+
+        case 'training':
+          appendLines([
+            { text: 'Training Model : Practical Hands-On Labs Across Multiple Portals', tone: 'cyan' },
+            { text: 'Certifications : None claimed — skill built via interactive lab drills', tone: 'muted' },
+            { text: 'Tracks         : Web & E-Commerce Logic · Postman REST APIs · WAF/Origin · Linux/SOC', tone: 'emerald' }
           ]);
           break;
 
@@ -398,7 +484,7 @@ export const CyberPlayground: React.FC<CyberPlaygroundProps> = ({
           appendLines([
             { text: `Local System Time : ${now.toLocaleString()}`, tone: 'cyan' },
             { text: `UTC Timestamp     : ${now.toISOString()}`, tone: 'white' },
-            { text: `Experience Active : ${exp.formatted} (${exp.sinceText})`, tone: 'emerald' }
+            { text: `Experience Active : ${exp.formatted} (${exp.sinceText} @ Rednek)`, tone: 'emerald' }
           ]);
           break;
         }
@@ -413,9 +499,9 @@ export const CyberPlayground: React.FC<CyberPlaygroundProps> = ({
             { text: '       .---.         guest@cyber-playground', tone: 'emerald' },
             { text: '      /     \\        -----------------------------------', tone: 'emerald' },
             { text: `      \\.@-@./        Engineer : ${PROFILE_DATA.personal.fullName}`, tone: 'cyan' },
-            { text: '      /`\\_/`\\        OS       : Kali Linux Rolling x86_64', tone: 'white' },
+            { text: '      /`\\_/`\\        Company  : Employee @ Rednek (https://rednek.in/)', tone: 'emerald' },
             { text: `     //  _  \\\\       Focus    : ${PROFILE_DATA.personal.primaryDomain}`, tone: 'white' },
-            { text: `    | \\     )|_      Reports  : ${PROFILE_DATA.personal.reportsCount} (Critical -> Informative)`, tone: 'white' },
+            { text: '    | \\     )|_      Batch    : B.Tech ECE (2021–2025)', tone: 'white' },
             { text: `   /\`\\_\`>  <_/ \\     Uptime   : ${exp.formatted}`, tone: 'emerald' },
             { text: `   \\__/'---'\\__/     Theme    : ${themeLabel}`, tone: 'cyan' }
           ]);
@@ -426,8 +512,7 @@ export const CyberPlayground: React.FC<CyberPlaygroundProps> = ({
           appendLines([
             { text: `${PROFILE_DATA.personal.fullName} — ${PROFILE_DATA.personal.primaryTitle}`, tone: 'cyan' },
             { text: PROFILE_DATA.about.summary, tone: 'white' },
-            { text: `GitHub Repo : ${PROFILE_DATA.personal.reportsRepoUrl}`, tone: 'cyan' },
-            { text: `Contact     : ${PROFILE_DATA.personal.email}`, tone: 'emerald' }
+            { text: `Company: https://rednek.in/ · Contact: ${PROFILE_DATA.personal.email}`, tone: 'emerald' }
           ]);
           break;
 
@@ -455,16 +540,10 @@ export const CyberPlayground: React.FC<CyberPlaygroundProps> = ({
 
         case 'reports':
           appendLines([
-            { text: '168 Real Security Reports Documented Across 34 Scopes (Since March 2, 2026)', tone: 'cyan' },
-            { text: 'Repository     : https://github.com/dineshannem/cybersecurity', tone: 'cyan' },
-            { text: 'Flagship Bugs  :', tone: 'emerald' },
-            { text: '  [CRITICAL] 000 → 200 WAF Bypass (Server Response Manipulation) [sva]', tone: 'white' },
-            { text: '  [CRITICAL] Exposure of 298+ API Keys & SQL Injection (Time & Union) [sva]', tone: 'white' },
-            { text: '  [CRITICAL] BOLA Unauthenticated Checkout/Payment Bypass [ikkatdoor.com · katansi.com]', tone: 'white' },
-            { text: '  [CRITICAL] Chained Session Hijacking & CSRF Account Takeover [muhurth]', tone: 'white' },
-            { text: '  [HIGH]     SSRF in UCP/MCP Agent Profile Discovery [ourdve.com]', tone: 'white' },
-            { text: '  [HIGH]     Unbounded Cart Integer Overflow & OTP Bypass [mytabi.in · shopdrawn]', tone: 'white' },
-            { text: 'Disclosure     : Live GitHub sync active in #findings archive', tone: 'muted' }
+            { text: 'Sanitized E-Commerce & Web Security Research (Since March 2, 2026)', tone: 'cyan' },
+            { text: 'Primary Domain : E-Commerce Web Applications & REST APIs', tone: 'white' },
+            { text: 'Severity Tiers : CRITICAL · HIGH · MEDIUM · LOW · INFORMATIVE', tone: 'emerald' },
+            { text: 'Disclosure     : All production identifiers strictly sanitized', tone: 'muted' }
           ]);
           break;
 
@@ -578,46 +657,7 @@ export const CyberPlayground: React.FC<CyberPlaygroundProps> = ({
                 text: `  ${t.id.padEnd(9)} — ${t.code} · ${t.name}`,
                 tone: (t.id === envConfig.theme ? 'emerald' : 'white') as TerminalLine['tone']
               })),
-              {
-                text: "Commands: 'theme <name>', 'theme random', 'theme auto', or 'theme lock'",
-                tone: 'muted'
-              }
-            ]);
-            break;
-          }
-
-          if (arg === 'random' || arg === 'shuffle') {
-            const nextTheme = pickRandomPlaygroundTheme(envConfig.theme);
-            onChangeConfig(prev => ({ ...prev, theme: nextTheme, autoRandomTheme: true }));
-            playClickTone(860, 0.055);
-            const meta = getPlaygroundThemeMeta(nextTheme);
-            appendLines([
-              {
-                text: `[THEME] Shuffled environment to ${meta?.code || ''} – ${meta?.name || nextTheme} (random auto-cycle active)`,
-                tone: 'emerald'
-              }
-            ]);
-            break;
-          }
-
-          if (arg === 'auto' || arg === 'cycle') {
-            onChangeConfig(prev => ({ ...prev, autoRandomTheme: true }));
-            appendLines([
-              {
-                text: '[THEME] Random background theme auto-cycling enabled (transitions every 12–26s).',
-                tone: 'emerald'
-              }
-            ]);
-            break;
-          }
-
-          if (arg === 'lock' || arg === 'fixed') {
-            onChangeConfig(prev => ({ ...prev, autoRandomTheme: false }));
-            appendLines([
-              {
-                text: '[THEME] Auto-cycling paused; current theme locked.',
-                tone: 'cyan'
-              }
+              { text: "Usage: theme <name>  (e.g. 'theme matrix', 'theme cyberpunk', 'theme server')", tone: 'muted' }
             ]);
             break;
           }
@@ -631,13 +671,13 @@ export const CyberPlayground: React.FC<CyberPlaygroundProps> = ({
             break;
           }
 
-          applyTheme(resolved, false);
+          applyTheme(resolved);
           playClickTone(840, 0.055);
           const meta = getPlaygroundThemeMeta(resolved);
           appendLines([
             {
               text: meta
-                ? `[THEME] Switched environment to ${meta.code} – ${meta.name} (manual lock)`
+                ? `[THEME] Switched environment to ${meta.code} – ${meta.name}`
                 : '[THEME] Restored Section-Aware Default Environment',
               tone: 'emerald'
             }
@@ -672,9 +712,10 @@ export const CyberPlayground: React.FC<CyberPlaygroundProps> = ({
       applyTheme,
       clearScheduledTimers,
       envConfig.theme,
-      onChangeConfig,
+      onUnlockQuest,
       playClickTone,
-      runStagedLines
+      runStagedLines,
+      unlockedQuests
     ]
   );
 
@@ -927,29 +968,33 @@ export const CyberPlayground: React.FC<CyberPlaygroundProps> = ({
                     >
                       <span className="text-emerald-400 font-bold shrink-0">$</span>
                       <div className="relative flex-1 flex items-center min-w-0">
+                        {!inputValue && !isExecuting && !isInputFocused && (
+                          <span
+                            className="absolute left-0 inline-block w-2 h-4 bg-emerald-400 animate-cursor pointer-events-none"
+                            aria-hidden="true"
+                          />
+                        )}
                         <input
                           ref={inputRef}
                           type="text"
                           value={inputValue}
                           onChange={e => setInputValue(e.target.value)}
                           onKeyDown={handleInputKeyDown}
+                          onFocus={() => setIsInputFocused(true)}
+                          onBlur={() => setIsInputFocused(false)}
                           disabled={isExecuting}
                           placeholder={
                             isExecuting
                               ? 'Executing simulated sequence...'
-                              : "Type 'help', 'neofetch', 'scan', 'matrix', 'theme cyberpunk'..."
+                              : "Type 'help', 'neofetch', 'coffee', 'scan', 'matrix'..."
                           }
                           aria-label="Cyber Playground Terminal Input"
                           spellCheck={false}
                           autoComplete="off"
-                          className="w-full bg-transparent border-none outline-none text-emerald-300 placeholder:text-[#94a3b8]/55 font-mono text-xs sm:text-[13px] focus:ring-0"
+                          className={`w-full bg-transparent border-none outline-none text-emerald-300 caret-emerald-400 placeholder:text-[#94a3b8]/55 font-mono text-xs sm:text-[13px] focus:ring-0 ${
+                            !inputValue && !isExecuting && !isInputFocused ? 'pl-3.5' : ''
+                          }`}
                         />
-                        {!inputValue && !isExecuting && (
-                          <span
-                            className="inline-block w-2 h-4 bg-emerald-400 animate-cursor shrink-0 ml-1 pointer-events-none"
-                            aria-hidden="true"
-                          />
-                        )}
                       </div>
                       <button
                         type="submit"
@@ -964,8 +1009,45 @@ export const CyberPlayground: React.FC<CyberPlaygroundProps> = ({
                   </div>
 
                   {/* Command Suggestion Strip */}
-                  <div className="bg-[#0f0f12] border-t border-[#1f1f23] px-4 py-3">
+                  <div className="bg-[#0f0f12] border-t border-[#1f1f23] px-4 py-3 space-y-2">
                     <div className="flex items-center gap-2 overflow-x-auto pb-1">
+                      <span className="text-[11px] font-mono text-amber-300 shrink-0 mr-1 flex items-center gap-1 font-bold">
+                        <Trophy className="w-3.5 h-3.5 text-amber-400" />
+                        Funny Quests ({unlockedQuests.length}/{FUNNY_QUESTS.length}):
+                      </span>
+                      {FUNNY_QUESTS.map(q => {
+                        const unlocked = unlockedQuests.includes(q.cmd);
+                        return (
+                          <button
+                            key={q.cmd}
+                            type="button"
+                            onClick={() => executeCommand(q.cmd)}
+                            disabled={isExecuting}
+                            className={`min-h-[32px] px-2.5 py-1 rounded border font-mono text-[11px] transition-colors whitespace-nowrap shrink-0 disabled:opacity-45 cursor-pointer flex items-center gap-1.5 ${
+                              unlocked
+                                ? 'bg-emerald-500/15 border-emerald-500/50 text-emerald-300'
+                                : 'bg-[#050505] hover:bg-[#141418] border-amber-500/40 hover:border-amber-400 text-amber-200'
+                            }`}
+                          >
+                            <span>$ {q.cmd}</span>
+                            {unlocked && <CheckCircle2 className="w-3 h-3 text-emerald-400" />}
+                          </button>
+                        );
+                      })}
+                      {['bug', 'ping', 'rewards'].map(cmd => (
+                        <button
+                          key={cmd}
+                          type="button"
+                          onClick={() => executeCommand(cmd)}
+                          disabled={isExecuting}
+                          className="min-h-[32px] px-2.5 py-1 rounded bg-[#050505] hover:bg-[#141418] border border-[#1f1f23] hover:border-cyan-500/45 text-cyan-300 font-mono text-[11px] transition-colors whitespace-nowrap shrink-0 disabled:opacity-45 cursor-pointer"
+                        >
+                          $ {cmd}
+                        </button>
+                      ))}
+                    </div>
+
+                    <div className="flex items-center gap-2 overflow-x-auto pb-1 border-t border-[#1f1f23]/60 pt-2">
                       <span className="text-[11px] font-mono text-[#94a3b8] shrink-0 mr-1 flex items-center gap-1">
                         <TerminalIcon className="w-3.5 h-3.5 text-emerald-400" />
                         Commands:
@@ -973,6 +1055,8 @@ export const CyberPlayground: React.FC<CyberPlaygroundProps> = ({
                       {[
                         'help',
                         'whoami',
+                        'rednek',
+                        'training',
                         'neofetch',
                         'skills',
                         'tools',
@@ -1126,15 +1210,15 @@ export const CyberPlayground: React.FC<CyberPlaygroundProps> = ({
 
             {/* Theme Controller Panel */}
             <div className="rounded bg-[#0f0f12] border border-[#1f1f23] p-5 space-y-5">
-              <div className="flex items-center justify-between border-b border-[#1f1f23] pb-3 gap-2">
-                <div className="flex items-center gap-2 min-w-0">
-                  <Sliders className="w-4 h-4 text-emerald-400 shrink-0" />
-                  <h3 className="font-mono text-xs font-bold text-white uppercase tracking-wider truncate">
+              <div className="flex items-center justify-between border-b border-[#1f1f23] pb-3">
+                <div className="flex items-center gap-2">
+                  <Sliders className="w-4 h-4 text-emerald-400" />
+                  <h3 className="font-mono text-xs font-bold text-white uppercase tracking-wider">
                     MANIPULATE THE ENVIRONMENT
                   </h3>
                 </div>
-                <span className="font-mono text-[11px] text-[#94a3b8] tabular-nums shrink-0">
-                  {activeMeta ? activeMeta.code : 'AUTO'}{envConfig.autoRandomTheme ? ' · Random' : ' · Locked'}
+                <span className="font-mono text-[11px] text-[#94a3b8] tabular-nums">
+                  {activeMeta ? activeMeta.code : 'AUTO'}
                 </span>
               </div>
 
@@ -1268,35 +1352,8 @@ export const CyberPlayground: React.FC<CyberPlaygroundProps> = ({
                 </label>
               </div>
 
-              {/* Display, Auto-Cycle & Effects Toggles */}
+              {/* Display & Effects Toggles */}
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-2 border-t border-[#1f1f23]">
-                <button
-                  type="button"
-                  onClick={() =>
-                    onChangeConfig(prev => ({
-                      ...prev,
-                      autoRandomTheme: !prev.autoRandomTheme
-                    }))
-                  }
-                  className={`min-h-[40px] px-3 py-2 rounded border font-mono text-[11px] flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer ${
-                    envConfig.autoRandomTheme
-                      ? 'bg-emerald-500/15 border-emerald-500 text-emerald-300'
-                      : 'bg-[#050505] border-[#1f1f23] text-[#94a3b8] hover:text-white'
-                  }`}
-                >
-                  <Shuffle className="w-3.5 h-3.5 shrink-0" />
-                  <span>{envConfig.autoRandomTheme ? 'Auto-Cycle On' : 'Auto-Cycle Off'}</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => shuffleThemeNow(envConfig.autoRandomTheme)}
-                  className="min-h-[40px] px-3 py-2 rounded border bg-[#050505] border-[#1f1f23] hover:border-cyan-500/50 text-cyan-300 hover:text-cyan-200 font-mono text-[11px] flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer"
-                >
-                  <Sparkles className="w-3.5 h-3.5 shrink-0" />
-                  <span>Shuffle Now</span>
-                </button>
-
                 <button
                   type="button"
                   onClick={() =>
@@ -1333,14 +1390,134 @@ export const CyberPlayground: React.FC<CyberPlaygroundProps> = ({
                 <button
                   type="button"
                   onClick={onResetConfig}
-                  className="col-span-2 sm:col-span-2 min-h-[40px] px-3 py-2 rounded border bg-[#050505] border-[#1f1f23] hover:border-emerald-500/45 text-[#94a3b8] hover:text-white font-mono text-[11px] flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer"
+                  className="col-span-2 sm:col-span-1 min-h-[40px] px-3 py-2 rounded border bg-[#050505] border-[#1f1f23] hover:border-emerald-500/45 text-[#94a3b8] hover:text-white font-mono text-[11px] flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer"
                 >
                   <RotateCcw className="w-3.5 h-3.5 shrink-0" />
-                  <span>Reset Defaults</span>
+                  <span>Reset</span>
                 </button>
               </div>
             </div>
           </div>
+        </div>
+
+        {/* Funny Cyber Quests & Completion Trophy Rewards Panel */}
+        <div className="mt-8 rounded bg-[#0f0f12] border border-[#1f1f23] p-6 space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#1f1f23] pb-4">
+            <div>
+              <div className="font-mono text-xs text-amber-300 flex items-center gap-2 mb-1">
+                <Trophy className="w-4 h-4 text-amber-400" />
+                <span>CYBERSECURITY HUMOR QUESTS & COMPLETION REWARDS</span>
+              </div>
+              <h3 className="text-lg font-bold text-white">
+                Execute All 5 Funny Commands to Unlock Your Trophy ({unlockedQuests.length}/{FUNNY_QUESTS.length})
+              </h3>
+            </div>
+
+            <div className="flex items-center gap-3 shrink-0 font-mono text-xs">
+              <div className="w-36 h-2 rounded bg-[#050505] border border-[#1f1f23] overflow-hidden">
+                <div
+                  className="h-full bg-gradient-to-r from-emerald-400 to-cyan-400 transition-all duration-300"
+                  style={{ width: `${Math.round((unlockedQuests.length / FUNNY_QUESTS.length) * 100)}%` }}
+                />
+              </div>
+              {unlockedQuests.length > 0 && onResetQuests && (
+                <button
+                  type="button"
+                  onClick={onResetQuests}
+                  className="px-2.5 py-1 rounded bg-[#050505] border border-[#1f1f23] hover:border-amber-500/40 text-[#94a3b8] hover:text-white text-[11px] cursor-pointer"
+                >
+                  Reset Quests
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            {FUNNY_QUESTS.map(quest => {
+              const unlocked = unlockedQuests.includes(quest.cmd);
+              return (
+                <button
+                  key={quest.cmd}
+                  type="button"
+                  onClick={() => executeCommand(quest.cmd)}
+                  disabled={isExecuting}
+                  className={`p-4 rounded border text-left transition-colors flex flex-col justify-between space-y-2.5 cursor-pointer disabled:opacity-60 ${
+                    unlocked
+                      ? 'bg-[#050505] border-emerald-500/50'
+                      : 'bg-[#050505] border-[#1f1f23] hover:border-amber-400/50'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2 font-mono text-[11px]">
+                    <span className={unlocked ? 'text-emerald-400 font-bold' : 'text-amber-300 font-bold'}>
+                      $ {quest.cmd}
+                    </span>
+                    {unlocked ? (
+                      <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                    ) : (
+                      <Lock className="w-3.5 h-3.5 text-[#94a3b8] shrink-0" />
+                    )}
+                  </div>
+
+                  <div>
+                    <div className="text-xs font-bold text-white flex items-center gap-1.5">
+                      <Award className={`w-3.5 h-3.5 shrink-0 ${unlocked ? 'text-emerald-400' : 'text-[#94a3b8]'}`} />
+                      <span>{quest.badgeTitle}</span>
+                    </div>
+                    <p className="text-[11px] text-[#94a3b8] mt-1 leading-snug">
+                      {unlocked ? quest.rewardNote : quest.subtitle}
+                    </p>
+                  </div>
+
+                  <div className="font-mono text-[10px] pt-2 border-t border-[#1f1f23] text-cyan-300">
+                    {unlocked ? quest.badgeCode : 'Click or type in shell'}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          {unlockedQuests.length >= FUNNY_QUESTS.length && (
+            <div className="p-5 rounded bg-[#050505] border border-emerald-500/60 flex flex-col md:flex-row md:items-center justify-between gap-5">
+              <div className="space-y-2">
+                <div className="font-mono text-xs text-emerald-400 font-bold flex items-center gap-2">
+                  <Trophy className="w-4 h-4 text-amber-400" />
+                  <span>5/5 QUESTS COMPLETE · UNLOCKED TROPHY</span>
+                </div>
+                <h4 className="text-xl font-extrabold text-white tracking-tight">
+                  {GRAND_REWARD.title}
+                </h4>
+                <div className="space-y-1 text-xs text-slate-300">
+                  {GRAND_REWARD.perks.map((perk, idx) => (
+                    <div key={idx} className="flex items-center gap-2">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                      <span>{perk}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="p-4 rounded bg-[#0f0f12] border border-[#1f1f23] font-mono text-xs space-y-2 shrink-0">
+                <div className="text-[#94a3b8] text-[11px]">Claimable Meme Voucher Code:</div>
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-base font-bold text-amber-300 tracking-wider">
+                    {GRAND_REWARD.voucherCode}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigator.clipboard.writeText(GRAND_REWARD.voucherCode).catch(() => undefined);
+                      setCopiedVoucher(true);
+                      window.setTimeout(() => setCopiedVoucher(false), 2000);
+                    }}
+                    className="px-2.5 py-1 rounded bg-emerald-500 hover:bg-emerald-400 text-[#050505] font-bold text-[11px] flex items-center gap-1 cursor-pointer"
+                  >
+                    {copiedVoucher ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                    <span>{copiedVoucher ? 'Copied' : 'Copy'}</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </section>

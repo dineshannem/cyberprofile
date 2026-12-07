@@ -7,12 +7,6 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import dotenv from 'dotenv';
 import PDFDocument from 'pdfkit';
-import {
-  buildGithubReportsPayload,
-  GITHUB_REPORTS_REPO,
-  VERIFIED_REPO_REPORT_PATHS,
-  type GitHubReportsPayload
-} from './src/data/githubReports';
 
 dotenv.config();
 
@@ -62,7 +56,6 @@ interface ContactSubmission {
 const geoCache = new Map<string, { data: IpGeoInfo; expiresAt: number }>();
 const contactInbox: ContactSubmission[] = [];
 const rateLimitStore = new Map<string, number[]>();
-let githubReportsCache: { payload: GitHubReportsPayload; expiresAt: number } | null = null;
 
 function normalizeIp(rawIp: string | undefined | null): string {
   if (!rawIp) return '127.0.0.1';
@@ -313,7 +306,7 @@ function generateResumePdfBuffer(): Promise<Buffer> {
       .font('Helvetica')
       .fontSize(9.5)
       .fillColor(muted)
-      .text('Email: annemdinesh4@gmail.com   |   GitHub: github.com/dineshannem/cybersecurity   |   LinkedIn: linkedin.com/in/dinesh-annem');
+      .text('Email: annemdinesh4@gmail.com   |   Employee @ Rednek (https://rednek.in/)   |   GitHub: github.com/dinesh-annem');
 
     doc.moveDown(0.5);
     doc
@@ -347,26 +340,25 @@ function generateResumePdfBuffer(): Promise<Buffer> {
       .fontSize(9.8)
       .fillColor('#1e293b')
       .text(
-        'Cybersecurity Engineer specializing in Vulnerability Assessment & Penetration Testing (VAPT), REST API security testing with Postman, E-Commerce web application security, edge proxy/origin verification, and Linux-based security analysis. Since March 2, 2026, documented 150+ self-reported security write-ups across Critical, High, Medium, Low, and Informative classifications with reproducible steps and remediation guidance.',
+        'Cybersecurity Engineer working as an employee at Rednek (https://rednek.in/) since March 2, 2026, with an academic foundation in B.Tech Electronics and Communication Engineering (ECE, 2021–2025). Specializes in Vulnerability Assessment & Penetration Testing (VAPT), REST API security testing with Postman, E-Commerce web application security, edge proxy/origin verification, and Linux-based security analysis backed by hands-on labs across multiple security portals.',
         { lineGap: 2.5 }
       );
     doc.moveDown(0.7);
 
-    sectionHeading('Core Security Specializations & Tooling');
+    sectionHeading('Employment & Core Specializations');
+    bullet('Rednek — Employee, Cybersecurity & VAPT Engineer (Since March 2, 2026 | https://rednek.in/)', 'Conducting web & e-commerce security assessments, REST API testing, edge boundary audits, and remediation verification.');
     bullet('E-Commerce & Web VAPT', 'Checkout workflow integrity, coupon & business-logic validation, horizontal/vertical IDOR/BOLA testing, and session hardening.');
     bullet('API Penetration Testing', 'Postman collection testing, dual-token authorization checks, JWT validation, mass assignment, and rate-limit testing.');
     bullet('Bypass & Origin Research', 'HTTP header analysis, URL normalization testing, DNS/SPF/TLS intelligence, and verifying origin firewall enforcement.');
     bullet('Network & Defensive Stack', 'Burp Suite, Postman, OWASP ZAP, Nmap, Wireshark, Nuclei, Gobuster, Kali Linux CLI, Bash, OWASP/CWE/CVE/CVSS.');
     doc.moveDown(0.45);
 
-    sectionHeading('Portfolio Highlights (Self-Reported Research)');
-    bullet('150+ Reports Documented (Since March 2, 2026)', 'Sanitized findings spanning Critical, High, Medium, Low, and Informative severities across e-commerce and REST API targets.');
-    bullet('Remediation-First Reporting', 'Clear reproduction steps, sanitized request/response traces, CWE/OWASP mappings, and server-side validation fixes.');
+    sectionHeading('Hands-On Lab Training (No Formal Certifications Claimed)');
+    bullet('Multi-Portal Practical Security Labs', 'Completed hands-on lab drills across multiple security training portals covering Web Logic, API Security, WAF/Proxy Bypasses, Linux CLI, and SOC Log Triage.');
     doc.moveDown(0.45);
 
-    sectionHeading('Education & Technical Coursework');
-    bullet('Bachelor of Technology (B.Tech), Computer Science & Engineering (2022 - 2026)', 'Core coursework: Computer Networks, Operating Systems, Information Security, and Cryptography.');
-    bullet('Practical Training & Independent Study', 'Web Application VAPT, REST API Security Testing, Linux System Administration & Network Security.');
+    sectionHeading('Education');
+    bullet('Bachelor of Technology (B.Tech), Electronics and Communication Engineering (ECE) (2021 - 2025)', 'Foundations in Electronics, Communication Systems, Computer Networks, and Operating Systems.');
 
     doc.end();
   });
@@ -424,7 +416,6 @@ async function createServer() {
   const reconLimiter = createRateLimiter('recon', 30, 60 * 1000);
   const lookupLimiter = createRateLimiter('lookup', 15, 60 * 1000);
   const contactLimiter = createRateLimiter('contact', 8, 15 * 60 * 1000);
-  const githubReportsLimiter = createRateLimiter('github-reports', 20, 60 * 1000);
 
   // Transient Visitor Connection Inspection Endpoint (no cross-visitor tracking or shared ledger)
   app.get('/api/recon', reconLimiter, async (req: Request, res: Response) => {
@@ -727,64 +718,6 @@ async function createServer() {
       referenceId,
       timestamp
     });
-  });
-
-  // Real-Time GitHub Vulnerability Reports Index Endpoint (dineshannem/cybersecurity)
-  app.get('/api/github-reports', githubReportsLimiter, async (req: Request, res: Response) => {
-    const forceRefresh = req.query.refresh === '1';
-    if (!forceRefresh && githubReportsCache && githubReportsCache.expiresAt > Date.now()) {
-      res.setHeader('Cache-Control', 'public, max-age=300');
-      res.json(githubReportsCache.payload);
-      return;
-    }
-
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 4500);
-
-    try {
-      const apiUrl = `https://api.github.com/repos/${GITHUB_REPORTS_REPO.owner}/${GITHUB_REPORTS_REPO.repo}/git/trees/${GITHUB_REPORTS_REPO.branch}?recursive=1`;
-      const ghRes = await fetch(apiUrl, {
-        signal: controller.signal,
-        headers: {
-          Accept: 'application/vnd.github+json',
-          'User-Agent': 'dineshannem-cybersecurity-portfolio'
-        }
-      });
-
-      if (ghRes.ok) {
-        const treeJson = (await ghRes.json()) as {
-          tree?: Array<{ path?: string; type?: string }>;
-        };
-        const blobPaths = Array.isArray(treeJson.tree)
-          ? treeJson.tree
-              .filter(item => item.type === 'blob' && typeof item.path === 'string')
-              .map(item => item.path as string)
-          : [];
-
-        if (blobPaths.length > 0) {
-          const payload = buildGithubReportsPayload(blobPaths, 'github-live');
-          githubReportsCache = {
-            payload,
-            expiresAt: Date.now() + 10 * 60 * 1000
-          };
-          res.setHeader('Cache-Control', 'no-store');
-          res.json(payload);
-          return;
-        }
-      }
-    } catch {
-      // Gracefully fall back to verified repo snapshot below
-    } finally {
-      clearTimeout(timeout);
-    }
-
-    const fallbackPayload = buildGithubReportsPayload(VERIFIED_REPO_REPORT_PATHS, 'verified-snapshot');
-    githubReportsCache = {
-      payload: fallbackPayload,
-      expiresAt: Date.now() + 2 * 60 * 1000
-    };
-    res.setHeader('Cache-Control', 'no-store');
-    res.json(fallbackPayload);
   });
 
   // Real Downloadable PDF Resume Endpoint (using pdfkit)

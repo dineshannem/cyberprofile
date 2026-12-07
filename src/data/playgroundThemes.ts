@@ -35,12 +35,12 @@ export const DEFAULT_ENVIRONMENT_CONFIG: EnvironmentConfig = {
   theme: 'default',
   autoRandomTheme: true,
   animationIntensity: 68,
-  brightness: 90,
-  blurIntensity: 0,
+  brightness: 80,
+  blurIntensity: 18,
   particleDensity: 65,
   videoPlayback: true,
   crtEnabled: false,
-  scanlinesEnabled: false,
+  scanlinesEnabled: true,
   soundEnabled: false
 };
 

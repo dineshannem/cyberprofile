@@ -1,17 +1,80 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Network, ShieldCheck, Server, Database, Globe, Lock, Cpu, AlertTriangle } from 'lucide-react';
+import {
+  Network,
+  ShieldCheck,
+  Server,
+  Database,
+  Globe,
+  Lock,
+  Cpu,
+  AlertTriangle,
+  ShieldAlert,
+  Play,
+  Pause
+} from 'lucide-react';
+
+interface AttackScenario {
+  id: 'normal' | 'header-spoof' | 'price-tamper' | 'origin-probe';
+  label: string;
+  interceptLayer: number;
+  verdict: string;
+  summary: string;
+}
+
+const SCENARIOS: AttackScenario[] = [
+  {
+    id: 'normal',
+    label: 'Normal HTTPS Flow',
+    interceptLayer: 4,
+    verdict: 'ALLOWED · End-to-End Verified',
+    summary: 'Clean TLS 1.3 traffic passes WAF CRS, app RBAC, JWT auth validation, and parameterized DB execution.'
+  },
+  {
+    id: 'header-spoof',
+    label: 'Simulate X-Original-URL',
+    interceptLayer: 1,
+    verdict: 'BLOCKED at Layer 02 (Edge WAF)',
+    summary: 'Edge reverse proxy strips untrusted X-Original-URL / X-Rewrite-URL headers and canonicalizes paths before routing.'
+  },
+  {
+    id: 'price-tamper',
+    label: 'Simulate Price Tamper',
+    interceptLayer: 3,
+    verdict: 'REJECTED at Layer 04 (API Gateway)',
+    summary: 'API validation rejects client-supplied overrideAmount and recomputes authoritative totals from server catalog records.'
+  },
+  {
+    id: 'origin-probe',
+    label: 'Simulate Direct Origin Hit',
+    interceptLayer: 1,
+    verdict: 'DROPPED at Origin Firewall (mTLS)',
+    summary: 'Direct non-CDN socket requests are dropped by IP allowlisting and Authenticated Origin Pulls.'
+  }
+];
 
 export const NetworkTopology: React.FC = () => {
   const [selectedNode, setSelectedNode] = useState<number>(1);
   const [packetIndex, setPacketIndex] = useState<number>(0);
+  const [activeScenarioId, setActiveScenarioId] = useState<AttackScenario['id']>('normal');
+  const [traceRunning, setTraceRunning] = useState<boolean>(true);
+
+  const activeScenario = SCENARIOS.find(s => s.id === activeScenarioId) || SCENARIOS[0];
 
   useEffect(() => {
+    if (!traceRunning) return;
     const timer = window.setInterval(() => {
-      setPacketIndex(prev => (prev + 1) % 5);
-    }, 1100);
+      setPacketIndex(prev => (prev + 1) % (activeScenario.interceptLayer + 1));
+    }, 950);
     return () => window.clearInterval(timer);
-  }, []);
+  }, [traceRunning, activeScenario.interceptLayer]);
+
+  const handleSelectScenario = (scenario: AttackScenario) => {
+    setActiveScenarioId(scenario.id);
+    setSelectedNode(scenario.interceptLayer);
+    setPacketIndex(0);
+    setTraceRunning(true);
+  };
 
   const nodes = [
     {
@@ -25,7 +88,7 @@ export const NetworkTopology: React.FC = () => {
     },
     {
       id: 1,
-      title: 'Cloudflare WAF & Edge Proxy',
+      title: 'Edge WAF & Proxy Firewall',
       icon: <ShieldCheck className="w-5 h-5 text-emerald-400" />,
       tag: 'Security Perimeter',
       inspect: 'Inspects HTTP payload headers, URL normalization, and cookies before forwarding validated traffic to origin infrastructure.',
@@ -72,45 +135,91 @@ export const NetworkTopology: React.FC = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.45 }}
-          className="flex flex-col md:flex-row md:items-end justify-between mb-10 pb-6 border-b border-[#1f1f23] gap-4"
+          className="flex flex-col md:flex-row md:items-end justify-between mb-8 pb-6 border-b border-[#1f1f23] gap-4"
         >
           <div>
             <div className="font-mono text-xs text-emerald-400 mb-2 flex items-center gap-2">
               <Network className="w-4 h-4" />
-              <span>Interactive Architecture</span>
+              <span>Interactive Architecture Simulator</span>
             </div>
             <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
               Security Defense In-Depth Topology
             </h2>
           </div>
           <p className="text-xs font-mono text-[#94a3b8] max-w-md">
-            Interactive inspection of attack surfaces and defensive controls across edge WAF, proxy, application server, API gateway, and database layers.
+            Trigger simulated attack probes below or click any layer to inspect attack surfaces and defensive controls.
           </p>
         </motion.div>
+
+        {/* Interactive Traffic / Attack Simulation Bar */}
+        <div className="mb-8 p-4 rounded bg-[#0f0f12] border border-[#1f1f23] flex flex-col lg:flex-row lg:items-center justify-between gap-4 font-mono text-xs">
+          <div className="flex flex-wrap items-center gap-2">
+            {SCENARIOS.map(sc => {
+              const active = sc.id === activeScenarioId;
+              return (
+                <button
+                  key={sc.id}
+                  type="button"
+                  onClick={() => handleSelectScenario(sc)}
+                  className={`px-3 py-1.5 rounded border transition-colors whitespace-nowrap shrink-0 cursor-pointer flex items-center gap-1.5 ${
+                    active
+                      ? sc.id === 'normal'
+                        ? 'bg-emerald-500 text-[#050505] border-emerald-500 font-bold'
+                        : 'bg-amber-500/20 text-amber-300 border-amber-500 font-bold'
+                      : 'bg-[#050505] text-[#94a3b8] hover:text-white border-[#1f1f23]'
+                  }`}
+                >
+                  {sc.id !== 'normal' && <ShieldAlert className="w-3.5 h-3.5" />}
+                  <span>{sc.label}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex items-center justify-between lg:justify-end gap-3">
+            <span className={activeScenarioId === 'normal' ? 'text-emerald-400' : 'text-amber-300 font-semibold'}>
+              {activeScenario.verdict}
+            </span>
+            <button
+              type="button"
+              onClick={() => setTraceRunning(prev => !prev)}
+              className="px-2.5 py-1.5 rounded bg-[#050505] border border-[#1f1f23] hover:border-emerald-500/40 text-slate-300 flex items-center gap-1 cursor-pointer shrink-0"
+            >
+              {traceRunning ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
+              <span>{traceRunning ? 'Pause' : 'Play'}</span>
+            </button>
+          </div>
+        </div>
 
         {/* Nodes Pipeline Bar with Live Animated Packet Hop */}
         <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-5 gap-3 mb-8">
           {nodes.map(node => {
             const isSelected = selectedNode === node.id;
             const hasLivePacket = packetIndex === node.id;
+            const isInterceptPoint = activeScenarioId !== 'normal' && activeScenario.interceptLayer === node.id;
             return (
               <motion.button
                 key={node.id}
+                type="button"
                 whileHover={{ y: -3 }}
                 whileTap={{ scale: 0.98 }}
                 onClick={() => setSelectedNode(node.id)}
                 className={`p-4 rounded text-left font-mono transition-colors border flex flex-col justify-between space-y-3 relative overflow-hidden cursor-pointer ${
-                  isSelected
-                    ? 'bg-[#141418] border-emerald-500 text-emerald-300'
-                    : hasLivePacket
-                      ? 'bg-[#0f0f12] border-cyan-500/50 text-slate-200'
-                      : 'bg-[#0f0f12] border-[#1f1f23] text-[#94a3b8] hover:border-slate-700 hover:text-slate-200'
+                  isInterceptPoint
+                    ? 'bg-[#141418] border-amber-500 text-amber-200'
+                    : isSelected
+                      ? 'bg-[#141418] border-emerald-500 text-emerald-300'
+                      : hasLivePacket
+                        ? 'bg-[#0f0f12] border-cyan-500/50 text-slate-200'
+                        : 'bg-[#0f0f12] border-[#1f1f23] text-[#94a3b8] hover:border-slate-700 hover:text-slate-200'
                 }`}
               >
                 {hasLivePacket && (
                   <motion.div
                     layoutId="topology-packet-bar"
-                    className="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-emerald-400 via-cyan-400 to-emerald-400"
+                    className={`absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r ${
+                      isInterceptPoint ? 'from-amber-400 via-rose-400 to-amber-400' : 'from-emerald-400 via-cyan-400 to-emerald-400'
+                    }`}
                     transition={{ duration: 0.35 }}
                   />
                 )}
@@ -119,7 +228,13 @@ export const NetworkTopology: React.FC = () => {
                   <div className="p-2 rounded bg-[#050505] border border-[#1f1f23]">
                     {node.icon}
                   </div>
-                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded bg-[#050505] border ${hasLivePacket ? 'border-cyan-500/50 text-cyan-300' : 'border-[#1f1f23] text-[#94a3b8]'}`}>
+                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded bg-[#050505] border ${
+                    isInterceptPoint
+                      ? 'border-amber-500/60 text-amber-300'
+                      : hasLivePacket
+                        ? 'border-cyan-500/50 text-cyan-300'
+                        : 'border-[#1f1f23] text-[#94a3b8]'
+                  }`}>
                     0{node.id + 1}
                   </span>
                 </div>
@@ -128,8 +243,8 @@ export const NetworkTopology: React.FC = () => {
                   <div className="text-xs font-bold text-white truncate">
                     {node.title}
                   </div>
-                  <div className="text-[10px] text-emerald-400 mt-0.5">
-                    {hasLivePacket ? 'Inspecting Hop' : node.tag}
+                  <div className={`text-[10px] mt-0.5 ${isInterceptPoint ? 'text-amber-300' : 'text-emerald-400'}`}>
+                    {isInterceptPoint ? 'Intercepted Here' : hasLivePacket ? 'Inspecting Hop' : node.tag}
                   </div>
                 </div>
               </motion.button>
@@ -140,7 +255,7 @@ export const NetworkTopology: React.FC = () => {
         {/* Selected Layer Inspection Box */}
         <AnimatePresence mode="wait">
           <motion.div
-            key={currentNode.id}
+            key={`${currentNode.id}-${activeScenarioId}`}
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
@@ -161,7 +276,7 @@ export const NetworkTopology: React.FC = () => {
               </div>
 
               <span className="px-3 py-1 rounded bg-[#050505] border border-[#1f1f23] text-emerald-300 text-xs">
-                LAYER SELECTED
+                {activeScenario.summary}
               </span>
             </div>
 

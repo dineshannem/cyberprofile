@@ -30,10 +30,18 @@ export const Footer: React.FC<FooterProps> = ({ onOpenResumeModal }) => {
               </span>
             </div>
             <div className="text-emerald-400 font-bold">
-              {PROFILE_DATA.personal.primaryTitle}
+              {PROFILE_DATA.personal.primaryTitle} ·{' '}
+              <a
+                href={PROFILE_DATA.personal.companyWebsite}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-cyan-300 hover:underline"
+              >
+                Rednek (rednek.in)
+              </a>
             </div>
             <div className="text-[#94a3b8] text-[11px]">
-              E-Commerce VAPT · Postman API Pentesting · Cloudflare Origin Recon · 403 Bypass · SOC
+              E-Commerce VAPT · Postman API Pentesting · Origin Boundary Recon · 403 Bypass · SOC
             </div>
           </div>
 
@@ -77,18 +85,6 @@ export const Footer: React.FC<FooterProps> = ({ onOpenResumeModal }) => {
           </div>
 
         </div>
-
-        {/* Section Quick Jump Links */}
-        <nav aria-label="Footer navigation" className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[11px] text-[#94a3b8] border-b border-[#1f1f23] pb-6">
-          <a href="#user-recon" className="hover:text-emerald-400 transition-colors">User Recon</a>
-          <a href="#about" className="hover:text-emerald-400 transition-colors">About</a>
-          <a href="#lab-gallery" className="hover:text-emerald-400 transition-colors">Lab Showcase</a>
-          <a href="#findings" className="hover:text-emerald-400 transition-colors">Reports</a>
-          <a href="#tools" className="hover:text-emerald-400 transition-colors">Toolset</a>
-          <a href="#playground" className="hover:text-cyan-300 transition-colors text-emerald-400">Cyber Playground</a>
-          <a href="#topology" className="hover:text-emerald-400 transition-colors">Defense Topology</a>
-          <a href="#contact" className="hover:text-emerald-400 transition-colors">Contact</a>
-        </nav>
 
         {/* Bottom Bar */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-[#94a3b8] text-[11px]">
