@@ -6,9 +6,9 @@ interface NavbarProps {
 }
 
 const NAV_LINKS = [
-  { name: 'User Recon', href: '#user-recon' },
   { name: 'About', href: '#about' },
   { name: 'Findings', href: '#findings' },
+  { name: 'Skills', href: '#skills' },
   { name: 'Playground', href: '#playground' },
   { name: 'Contact', href: '#contact' }
 ];
@@ -24,7 +24,6 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenResumeModal }) => {
       const sections = [
         'hero',
         'experience',
-        'user-recon',
         'about',
         'gallery',
         'findings',

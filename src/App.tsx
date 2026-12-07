@@ -4,7 +4,6 @@ import { CyberBackground } from './components/CyberBackground';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { ExperienceCounter } from './components/ExperienceCounter';
-import { UserRecon } from './components/UserRecon';
 import { About } from './components/About';
 import { LabGallery } from './components/LabGallery';
 import { VulnerabilityShowcase } from './components/VulnerabilityShowcase';
@@ -30,7 +29,6 @@ import {
 const SECTION_IDS = [
   'hero',
   'experience',
-  'user-recon',
   'about',
   'gallery',
   'findings',
@@ -144,7 +142,6 @@ export default function App() {
             onUnlockQuest={handleUnlockQuest}
           />
           <ExperienceCounter />
-          <UserRecon />
           <About />
           <LabGallery />
           <VulnerabilityShowcase />

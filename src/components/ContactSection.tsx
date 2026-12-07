@@ -6,6 +6,8 @@ interface ContactSectionProps {
   onOpenResumeModal: () => void;
 }
 
+const FORMSPREE_ENDPOINT = 'https://formspree.io/f/mldwelnn';
+
 export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenResumeModal }) => {
   const [formData, setFormData] = useState({
     name: '',
@@ -40,27 +42,71 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenResumeModa
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.name.trim() || !formData.email.trim() || !formData.message.trim()) {
-      setErrorMsg('Please fill in all required fields.');
+
+    if (formData.website.trim().length > 0) {
+      setErrorMsg('Submission rejected by spam protection.');
+      return;
+    }
+
+    const trimmedName = formData.name.trim();
+    const trimmedEmail = formData.email.trim();
+    const trimmedMessage = formData.message.trim();
+
+    if (trimmedName.length < 2 || trimmedName.length > 120) {
+      setErrorMsg('Please enter your name (2–120 characters).');
+      return;
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+    if (!emailRegex.test(trimmedEmail) || trimmedEmail.length > 160) {
+      setErrorMsg('Please enter a valid email address.');
+      return;
+    }
+
+    if (trimmedMessage.length < 10 || trimmedMessage.length > 3000) {
+      setErrorMsg('Please enter message details (10–3000 characters).');
       return;
     }
 
     setErrorMsg('');
     setSubmitting(true);
     try {
-      const res = await fetch('/api/contact', {
+      const res = await fetch(FORMSPREE_ENDPOINT, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData)
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json'
+        },
+        body: JSON.stringify({
+          name: trimmedName,
+          email: trimmedEmail,
+          _replyto: trimmedEmail,
+          subject: formData.subject,
+          _subject: `[Portfolio] ${formData.subject} — ${trimmedName}`,
+          message: trimmedMessage,
+          _gotcha: formData.website
+        })
       });
-      const payload = await res.json();
-      if (!res.ok || !payload.ok) {
-        setErrorMsg(payload.error || 'Failed to send message.');
+
+      const payload = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        error?: string;
+        errors?: Array<{ message?: string }>;
+      };
+
+      if (!res.ok || payload.ok === false) {
+        const apiError =
+          payload.errors?.[0]?.message ||
+          payload.error ||
+          'Failed to send message. Please email directly.';
+        setErrorMsg(apiError);
         return;
       }
-      setSubmittedRef(payload.referenceId || 'SEC-CONFIRMED');
+
+      const refCode = `MSG-${Date.now().toString(36).slice(-5).toUpperCase()}`;
+      setSubmittedRef(refCode);
     } catch {
-      setErrorMsg('Network error. Please email directly.');
+      setErrorMsg(`Network error. Please email directly at ${PROFILE_DATA.personal.email}.`);
     } finally {
       setSubmitting(false);
     }
@@ -139,7 +185,10 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenResumeModa
             {submittedRef ? (
               <div className="p-6 text-center font-mono space-y-3">
                 <div className="text-base font-bold text-white">Message Sent</div>
-                <div className="text-xs text-sky-300 tabular-nums">Reference: {submittedRef}</div>
+                <div className="text-xs text-slate-300">
+                  Your inquiry has been delivered directly to {PROFILE_DATA.personal.shortName}'s inbox. Dinesh will respond quickly ASAP!
+                </div>
+                <div className="text-xs text-sky-300 tabular-nums">Confirmation: {submittedRef}</div>
                 <button
                   type="button"
                   onClick={() => {
@@ -152,7 +201,12 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenResumeModa
                 </button>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} className="space-y-4 font-mono text-xs">
+              <form
+                action={FORMSPREE_ENDPOINT}
+                method="POST"
+                onSubmit={handleSubmit}
+                className="space-y-4 font-mono text-xs"
+              >
                 {errorMsg && (
                   <div className="p-3 rounded-lg bg-[#070a0f] border border-rose-500/40 text-rose-300 flex items-center gap-2">
                     <AlertCircle className="w-4 h-4 shrink-0" />
@@ -163,6 +217,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenResumeModa
                 <div className="hidden" aria-hidden="true">
                   <input
                     type="text"
+                    name="_gotcha"
                     tabIndex={-1}
                     autoComplete="off"
                     value={formData.website}
@@ -175,6 +230,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenResumeModa
                     <label htmlFor="contact-name" className="block text-slate-400 mb-1.5">Name</label>
                     <input
                       id="contact-name"
+                      name="name"
                       type="text"
                       required
                       disabled={submitting}
@@ -188,6 +244,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenResumeModa
                     <label htmlFor="contact-email" className="block text-slate-400 mb-1.5">Email</label>
                     <input
                       id="contact-email"
+                      name="email"
                       type="email"
                       required
                       disabled={submitting}
@@ -203,6 +260,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenResumeModa
                   <label htmlFor="contact-subject" className="block text-slate-400 mb-1.5">Subject</label>
                   <select
                     id="contact-subject"
+                    name="subject"
                     disabled={submitting}
                     value={formData.subject}
                     onChange={e => setFormData({ ...formData, subject: e.target.value })}
@@ -219,6 +277,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenResumeModa
                   <label htmlFor="contact-message" className="block text-slate-400 mb-1.5">Message</label>
                   <textarea
                     id="contact-message"
+                    name="message"
                     required
                     disabled={submitting}
                     rows={4}

@@ -126,7 +126,6 @@ export const LinuxTerminal: React.FC<LinuxTerminalProps> = ({
                 <span>reports</span>
                 <span>postman</span>
                 <span>bypass</span>
-                <span>recon</span>
                 <span>experience</span>
                 <span>tools</span>
                 <span>contact</span>
@@ -205,10 +204,6 @@ export const LinuxTerminal: React.FC<LinuxTerminalProps> = ({
 
         case 'bypass':
           outputResult = '403 & WAF Bypass Techniques: X-Original-URL / X-Rewrite-URL / X-Forwarded-For spoofing, path normalization (..;/, %2e), HTTP verb tampering & Origin IP boundary audits.';
-          break;
-
-        case 'recon':
-          outputResult = 'Scroll to #user-recon or inspect /api/recon for live IP validation, Cloudflare/proxy trace, PTR reverse DNS, and visitor telemetry.';
           break;
 
         case 'experience':
@@ -439,7 +434,7 @@ export const LinuxTerminal: React.FC<LinuxTerminalProps> = ({
 
             <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#1f1f23]/60">
               <span className="text-[11px] text-[#94a3b8] font-bold mr-1">Core CLI:</span>
-              {['whoami', 'rednek', 'training', 'reports', 'postman', 'bypass', 'recon', 'experience', 'tools', 'logs', 'help'].map(cmd => (
+              {['whoami', 'rednek', 'training', 'reports', 'postman', 'bypass', 'experience', 'tools', 'logs', 'help'].map(cmd => (
                 <motion.button
                   key={cmd}
                   whileHover={{ y: -1 }}
