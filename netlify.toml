@@ -2,24 +2,6 @@
   command = "npm run build"
   publish = "dist"
 
-[functions]
-  directory = "netlify/functions"
-  node_bundler = "esbuild"
-  external_node_modules = ["pdfkit"]
-  included_files = ["node_modules/pdfkit/js/data/**"]
-
-[[redirects]]
-  from = "/api/*"
-  to = "/.netlify/functions/server"
-  status = 200
-  force = true
-
-[[redirects]]
-  from = "/resume.pdf"
-  to = "/.netlify/functions/server"
-  status = 200
-  force = true
-
 [[redirects]]
   from = "/*"
   to = "/index.html"

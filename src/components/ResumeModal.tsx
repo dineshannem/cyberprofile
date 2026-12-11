@@ -1,11 +1,126 @@
 import React, { useState, useEffect } from 'react';
 import { X, Download, FileText, Check, ExternalLink, Loader2, AlertCircle } from 'lucide-react';
+import { jsPDF } from 'jspdf';
 import { PROFILE_DATA } from '../data/profile';
 import { calculateCybersecurityExperience } from '../utils/experience';
 
 interface ResumeModalProps {
   isOpen: boolean;
   onClose: () => void;
+}
+
+function generateClientResumePdfBlob(): Blob {
+  const doc = new jsPDF({ unit: 'pt', format: 'a4' });
+  const margin = 46;
+  const maxWidth = 503;
+  let y = 54;
+
+  const ensureSpace = (needed = 40) => {
+    if (y + needed > 790) {
+      doc.addPage();
+      y = 50;
+    }
+  };
+
+  // Header
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(20);
+  doc.setTextColor(15, 23, 42);
+  doc.text('ANNEM DINESH KUMAR REDDY', margin, y);
+  y += 20;
+
+  doc.setFontSize(11);
+  doc.setTextColor(5, 150, 105);
+  doc.text('Cybersecurity Engineer  |  VAPT Engineer  |  Penetration Tester  |  SOC Analyst', margin, y);
+  y += 16;
+
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(9.5);
+  doc.setTextColor(71, 85, 105);
+  doc.text(
+    'Email: annemdinesh4@gmail.com   |   Employee @ Rednek (https://rednek.in/)   |   GitHub: github.com/dinesh-annem',
+    margin,
+    y
+  );
+  y += 12;
+
+  doc.setDrawColor(203, 213, 225);
+  doc.setLineWidth(1);
+  doc.line(margin, y, 549, y);
+  y += 20;
+
+  const addSectionHeading = (title: string) => {
+    ensureSpace(36);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(11);
+    doc.setTextColor(5, 150, 105);
+    doc.text(title.toUpperCase(), margin, y);
+    y += 15;
+  };
+
+  const addParagraph = (text: string) => {
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9.8);
+    doc.setTextColor(30, 41, 59);
+    const wrapped = doc.splitTextToSize(text, maxWidth);
+    ensureSpace(wrapped.length * 13 + 8);
+    doc.text(wrapped, margin, y);
+    y += wrapped.length * 13 + 10;
+  };
+
+  const addBullet = (lead: string, body: string) => {
+    const fullText = `• ${lead}: ${body}`;
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9.5);
+    doc.setTextColor(30, 41, 59);
+    const wrapped = doc.splitTextToSize(fullText, maxWidth);
+    ensureSpace(wrapped.length * 13 + 6);
+    doc.text(wrapped, margin, y);
+    y += wrapped.length * 13 + 6;
+  };
+
+  addSectionHeading('Professional Summary');
+  addParagraph(
+    'Cybersecurity Engineer working as an employee at Rednek (https://rednek.in/) since March 2, 2026, with an academic foundation in B.Tech Electronics and Communication Engineering (ECE, 2021–2025). Specializes in Vulnerability Assessment & Penetration Testing (VAPT), REST API security testing with Postman, E-Commerce web application security, edge proxy/origin verification, and Linux-based security analysis backed by hands-on labs across multiple security portals. Recognized at Rednek with Employee of the Month and Employee of the Quarter honors alongside a 5 to 8 progression within 10 months.'
+  );
+
+  addSectionHeading('Employment & Core Specializations');
+  addBullet(
+    'Rednek — Employee, Cybersecurity & VAPT Engineer (Since March 2, 2026 | https://rednek.in/)',
+    'Conducting web & e-commerce security assessments, REST API testing, edge boundary audits, and remediation verification.'
+  );
+  addBullet(
+    'E-Commerce & Web VAPT',
+    'Checkout workflow integrity, coupon & business-logic validation, horizontal/vertical IDOR/BOLA testing, and session hardening.'
+  );
+  addBullet(
+    'API Penetration Testing',
+    'Postman collection testing, dual-token authorization checks, JWT validation, mass assignment, and rate-limit testing.'
+  );
+  addBullet(
+    'Bypass & Origin Research',
+    'HTTP header analysis, URL normalization testing, DNS/SPF/TLS intelligence, and verifying origin firewall enforcement.'
+  );
+  addBullet(
+    'Network & Defensive Stack',
+    'Burp Suite, Postman, OWASP ZAP, Nmap, Wireshark, Nuclei, Gobuster, Kali Linux CLI, Bash, OWASP/CWE/CVE/CVSS.'
+  );
+  y += 6;
+
+  addSectionHeading('Hands-On Lab Training (No Formal Certifications Claimed)');
+  addBullet(
+    'Multi-Portal Practical Security Labs',
+    'Completed hands-on lab drills across multiple security training portals covering Web Logic, API Security, WAF/Proxy Bypasses, Linux CLI, and SOC Log Triage.'
+  );
+  y += 6;
+
+  addSectionHeading('Education');
+  addBullet(
+    'Bachelor of Technology (B.Tech), Electronics and Communication Engineering (ECE) (2021 - 2025)',
+    'Foundations in Electronics, Communication Systems, Computer Networks, and Operating Systems.'
+  );
+
+  return doc.output('blob');
 }
 
 export const ResumeModal: React.FC<ResumeModalProps> = ({ isOpen, onClose }) => {
@@ -37,36 +152,45 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({ isOpen, onClose }) => 
     }
   };
 
+  const triggerBlobDownload = (pdfBlob: Blob) => {
+    const blobUrl = URL.createObjectURL(pdfBlob);
+    const link = document.createElement('a');
+    link.href = blobUrl;
+    link.download = 'Annem_Dinesh_Kumar_Reddy_Cybersecurity_Resume.pdf';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    window.setTimeout(() => URL.revokeObjectURL(blobUrl), 4000);
+  };
+
   const handleDownloadResume = async () => {
     setDownloadError('');
     setDownloadDone(false);
     setDownloading(true);
 
     try {
-      const response = await fetch(`${PROFILE_DATA.personal.resumeUrl}?t=${Date.now()}`, {
-        cache: 'no-store'
-      });
-
-      const contentType = response.headers.get('content-type') || '';
-      if (!response.ok || !contentType.includes('application/pdf')) {
-        throw new Error('Server did not return a valid PDF document.');
+      let pdfBlob: Blob | null = null;
+      try {
+        const response = await fetch(`${PROFILE_DATA.personal.resumeUrl}?t=${Date.now()}`, {
+          cache: 'no-store'
+        });
+        const contentType = response.headers.get('content-type') || '';
+        if (response.ok && contentType.includes('application/pdf')) {
+          const arrayBuffer = await response.arrayBuffer();
+          pdfBlob = new Blob([arrayBuffer], { type: 'application/pdf' });
+        }
+      } catch {
+        // Fallback to instant client-side PDF generation below
       }
 
-      const arrayBuffer = await response.arrayBuffer();
-      const pdfBlob = new Blob([arrayBuffer], { type: 'application/pdf' });
-      const blobUrl = URL.createObjectURL(pdfBlob);
+      if (!pdfBlob) {
+        pdfBlob = generateClientResumePdfBlob();
+      }
 
-      const link = document.createElement('a');
-      link.href = blobUrl;
-      link.download = 'Annem_Dinesh_Kumar_Reddy_Cybersecurity_Resume.pdf';
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-
-      window.setTimeout(() => URL.revokeObjectURL(blobUrl), 4000);
+      triggerBlobDownload(pdfBlob);
       setDownloadDone(true);
     } catch {
-      setDownloadError('Could not download the PDF directly. Try opening the PDF preview tab instead.');
+      setDownloadError('Could not generate PDF download. Try clicking Open PDF instead.');
     } finally {
       setDownloading(false);
     }
@@ -167,7 +291,7 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({ isOpen, onClose }) => 
 
           <div className="flex flex-wrap items-center gap-2.5">
             <a
-              href={`${PROFILE_DATA.personal.resumeUrl}?inline=1`}
+              href={PROFILE_DATA.personal.resumeUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="px-4 py-2.5 rounded bg-[#050505] hover:bg-[#141418] text-slate-200 hover:text-emerald-300 border border-[#1f1f23] text-xs font-mono flex items-center gap-1.5 uppercase"

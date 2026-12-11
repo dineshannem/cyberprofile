@@ -140,7 +140,7 @@ function generateResumePdfBuffer(): Promise<Buffer> {
       .fontSize(9.8)
       .fillColor('#1e293b')
       .text(
-        'Cybersecurity Engineer working as an employee at Rednek (https://rednek.in/) since March 2, 2026, with an academic foundation in B.Tech Electronics and Communication Engineering (ECE, 2021–2025). Specializes in Vulnerability Assessment & Penetration Testing (VAPT), REST API security testing with Postman, E-Commerce web application security, edge proxy/origin verification, and Linux-based security analysis backed by hands-on labs across multiple security portals.',
+        'Cybersecurity Engineer working as an employee at Rednek (https://rednek.in/) since March 2, 2026, with an academic foundation in B.Tech Electronics and Communication Engineering (ECE, 2021–2025). Specializes in Vulnerability Assessment & Penetration Testing (VAPT), REST API security testing with Postman, E-Commerce web application security, edge proxy/origin verification, and Linux-based security analysis backed by hands-on labs across multiple security portals. Recognized at Rednek with Employee of the Month and Employee of the Quarter honors alongside a 5 to 8 progression within 10 months.',
         { lineGap: 2.5 }
       );
     doc.moveDown(0.7);
