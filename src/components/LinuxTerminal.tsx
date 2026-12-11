@@ -37,12 +37,17 @@ export const LinuxTerminal: React.FC<LinuxTerminalProps> = ({
     }
   ]);
 
-  const terminalEndRef = useRef<HTMLDivElement | null>(null);
+  const terminalConsoleRef = useRef<HTMLDivElement | null>(null);
+  const hasInteractedRef = useRef(false);
   const cmdCounterRef = useRef<number>(3);
   const exp = calculateCybersecurityExperience(PROFILE_DATA.personal.careerStartDate);
 
   useEffect(() => {
-    terminalEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    if (!hasInteractedRef.current) return;
+    const container = terminalConsoleRef.current;
+    if (container) {
+      container.scrollTop = container.scrollHeight;
+    }
   }, [history]);
 
   const handleCommandSubmit = (cmdToRun?: string) => {
@@ -248,6 +253,7 @@ export const LinuxTerminal: React.FC<LinuxTerminalProps> = ({
       }
     }
 
+    hasInteractedRef.current = true;
     const nextId = `cmd-${cmdCounterRef.current++}`;
     setHistory(prev => [...prev, { id: nextId, command: raw, output: outputResult }]);
     setInputVal('');
@@ -341,7 +347,10 @@ export const LinuxTerminal: React.FC<LinuxTerminalProps> = ({
           </div>
 
           {/* Terminal Console Output */}
-          <div className="p-5 space-y-4 max-h-[360px] overflow-y-auto bg-[#050505]">
+          <div
+            ref={terminalConsoleRef}
+            className="p-5 space-y-4 max-h-[360px] overflow-y-auto bg-[#050505]"
+          >
             <div className="text-[#94a3b8] text-[11px]">
               Linux Security Environment (B.Tech ECE · Rednek Employee) — Type <span className="text-emerald-400 font-bold">help</span> or run all 5 funny quest commands (<span className="text-cyan-300">coffee, hackerman, ece, employee, pizza</span>) for a reward!
             </div>
@@ -392,8 +401,6 @@ export const LinuxTerminal: React.FC<LinuxTerminalProps> = ({
                 <Play className="w-3.5 h-3.5" />
               </motion.button>
             </form>
-
-            <div ref={terminalEndRef} />
           </div>
 
           {/* Quick Buttons Bar: Security & Funny Quest Commands */}

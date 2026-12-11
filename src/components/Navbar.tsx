@@ -53,6 +53,21 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenResumeModal }) => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  const navigateToSection = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    const id = href.replace('#', '');
+    if (!id) return;
+    e.preventDefault();
+    if (id === 'hero') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    if (window.location.hash) {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+    setMobileMenuOpen(false);
+  };
+
   return (
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
@@ -64,6 +79,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenResumeModal }) => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-8">
         <a
           href="#hero"
+          onClick={e => navigateToSection(e, '#hero')}
           className="font-display font-bold text-lg tracking-tight text-white whitespace-nowrap shrink-0 hover:text-emerald-400 transition-colors"
         >
           Dinesh Annem
@@ -76,6 +92,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenResumeModal }) => {
               <a
                 key={link.name}
                 href={link.href}
+                onClick={e => navigateToSection(e, link.href)}
                 className={`group relative whitespace-nowrap shrink-0 pb-1.5 transition-colors duration-150 ${
                   isActive ? 'text-white' : 'hover:text-white'
                 }`}
@@ -120,7 +137,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenResumeModal }) => {
               <a
                 key={link.name}
                 href={link.href}
-                onClick={() => setMobileMenuOpen(false)}
+                onClick={e => navigateToSection(e, link.href)}
                 className="px-3 py-2.5 rounded-lg bg-[#050505] border border-[#1f1f23] text-xs font-medium text-slate-300 hover:text-emerald-400 transition-colors"
               >
                 {link.name}

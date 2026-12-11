@@ -53,6 +53,27 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    if ('scrollRestoration' in window.history) {
+      window.history.scrollRestoration = 'manual';
+    }
+    const scrollToTop = () => {
+      window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+      document.documentElement.scrollTop = 0;
+      setActiveSection('hero');
+    };
+    scrollToTop();
+    const rafId = window.requestAnimationFrame(scrollToTop);
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) scrollToTop();
+    };
+    window.addEventListener('pageshow', onPageShow);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.removeEventListener('pageshow', onPageShow);
+    };
+  }, []);
+
+  useEffect(() => {
     const visibleRatios = new Map<string, number>();
 
     const pickActiveSection = () => {
