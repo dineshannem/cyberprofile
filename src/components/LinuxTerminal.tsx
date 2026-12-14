@@ -386,10 +386,15 @@ export const LinuxTerminal: React.FC<LinuxTerminalProps> = ({
             >
               <span className="text-emerald-400 font-bold">dinesh@rednek-ece:~$</span>
               <input
+                id="linux-terminal-input"
+                name="terminalCommand"
                 type="text"
                 value={inputVal}
                 onChange={e => setInputVal(e.target.value)}
                 placeholder="try 'coffee', 'hackerman', 'ece', 'employee', 'pizza', or 'help'..."
+                aria-label="Linux terminal command input"
+                spellCheck={false}
+                autoComplete="off"
                 className="bg-transparent border-none outline-none text-cyan-300 flex-1 font-mono text-xs focus:ring-0"
               />
               <motion.button

@@ -125,8 +125,12 @@ export const SecuritySkills: React.FC = () => {
           <div className="relative w-full md:w-64">
             <Search className="w-4 h-4 text-[#94a3b8] absolute left-3 top-1/2 -translate-y-1/2" />
             <input
+              id="skills-search-input"
+              name="skillsSearch"
               type="text"
               placeholder="Search skills or tags..."
+              aria-label="Search skills or tags"
+              autoComplete="off"
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
               className="w-full pl-9 pr-3 py-1.5 bg-[#0f0f12] border border-[#1f1f23] rounded text-xs font-mono text-slate-200 placeholder-[#94a3b8] focus:outline-none focus:border-emerald-500/60"

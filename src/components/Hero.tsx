@@ -495,6 +495,8 @@ export const Hero: React.FC<HeroProps> = ({
                         />
                       )}
                       <input
+                        id="hero-terminal-input"
+                        name="heroCommand"
                         ref={heroInputRef}
                         type="text"
                         value={shellInput}
@@ -513,6 +515,7 @@ export const Hero: React.FC<HeroProps> = ({
                     <button
                       type="submit"
                       disabled={!shellInput.trim()}
+                      aria-label="Run hero terminal command"
                       className="px-2 py-0.5 rounded bg-[#0f0f12] border border-[#1f1f23] hover:border-emerald-500/50 text-emerald-400 disabled:opacity-40 text-[11px] inline-flex items-center gap-1 cursor-pointer shrink-0"
                     >
                       <CornerDownLeft className="w-3 h-3" />

@@ -216,8 +216,10 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenResumeModa
 
                 <div className="hidden" aria-hidden="true">
                   <input
+                    id="contact-website-gotcha"
                     type="text"
                     name="_gotcha"
+                    aria-label="Leave this field empty"
                     tabIndex={-1}
                     autoComplete="off"
                     value={formData.website}
@@ -233,6 +235,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenResumeModa
                       name="name"
                       type="text"
                       required
+                      autoComplete="name"
                       disabled={submitting}
                       placeholder="Your name"
                       value={formData.name}
@@ -247,6 +250,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenResumeModa
                       name="email"
                       type="email"
                       required
+                      autoComplete="email"
                       disabled={submitting}
                       placeholder="you@domain.com"
                       value={formData.email}

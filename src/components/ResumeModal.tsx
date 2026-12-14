@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { X, Download, FileText, Check, ExternalLink, Loader2, AlertCircle } from 'lucide-react';
-import { jsPDF } from 'jspdf';
 import { PROFILE_DATA } from '../data/profile';
 import { calculateCybersecurityExperience } from '../utils/experience';
 
@@ -9,7 +8,8 @@ interface ResumeModalProps {
   onClose: () => void;
 }
 
-function generateClientResumePdfBlob(): Blob {
+async function generateClientResumePdfBlob(): Promise<Blob> {
+  const { jsPDF } = await import('jspdf');
   const doc = new jsPDF({ unit: 'pt', format: 'a4' });
   const margin = 46;
   const maxWidth = 503;
@@ -184,7 +184,7 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({ isOpen, onClose }) => 
       }
 
       if (!pdfBlob) {
-        pdfBlob = generateClientResumePdfBlob();
+        pdfBlob = await generateClientResumePdfBlob();
       }
 
       triggerBlobDownload(pdfBlob);
