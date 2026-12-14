@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { MotionConfig } from 'motion/react';
 import { CyberBackground } from './components/CyberBackground';
 import { CustomCursor } from './components/CustomCursor';
+import { ScrollProgressBar } from './components/ScrollProgressBar';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { ExperienceCounter } from './components/ExperienceCounter';
@@ -137,6 +138,7 @@ export default function App() {
       <div className="relative min-h-screen bg-[#050505] text-slate-200 overflow-x-hidden">
         <CyberBackground activeSection={activeSection} />
         <CustomCursor />
+        <ScrollProgressBar />
 
         <Navbar onOpenResumeModal={() => setResumeModalOpen(true)} />
 

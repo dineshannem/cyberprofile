@@ -1,8 +1,69 @@
+# Dependencies & package manager caches
 node_modules/
+.pnpm-store/
+.yarn/
+
+# Build outputs & hosting state
 build/
 dist/
+out/
 coverage/
-.DS_Store
-*.log
-.env*
+.netlify/
+*.tsbuildinfo
+
+# Environment variables & runtime secrets (keep .env.example as template)
+.env
+.env.*
 !.env.example
+.secrets
+secrets/
+*.secret
+
+# Credentials, API keys & service accounts
+*credentials*.json
+*service-account*.json
+*firebase-adminsdk*.json
+firebase-applet-config.json
+.npmrc
+.netrc
+
+# Private keys, certificates & keystores
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.cer
+*.csr
+*.jks
+*.keystore
+id_rsa*
+id_ed25519*
+
+# Local databases, SQL dumps & backups
+*.sqlite
+*.sqlite3
+*.db
+*.sql
+*.bak
+*.dump
+
+# Logs & temporary files
+*.log
+logs/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.tmp/
+tmp/
+
+# Internal workspace, IDE & OS metadata
+.aistudio/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
