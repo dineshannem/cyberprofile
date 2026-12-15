@@ -50,7 +50,7 @@ export const SecuritySkills: React.FC = () => {
     .filter(cat => cat.filteredSkills.length > 0 || !searchQuery);
 
   return (
-    <section id="expertise" className="py-20 bg-[#050505]/30 border-t border-[#1f1f23] relative">
+    <section id="skills" className="py-20 bg-[#050505]/30 border-t border-[#1f1f23] relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Section Header */}
         <motion.div
