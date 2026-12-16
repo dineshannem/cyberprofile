@@ -74,6 +74,25 @@
   box-shadow: 0 0 6px rgba(16, 185, 129, 0.55);
 }
 
+@keyframes scan-shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(300%); }
+}
+
+.animate-scan-shimmer {
+  animation: scan-shimmer 2.1s linear infinite;
+}
+
+.scroll-track-ticks {
+  background-image: repeating-linear-gradient(
+    to right,
+    rgba(148, 163, 184, 0.14) 0px,
+    rgba(148, 163, 184, 0.14) 6px,
+    transparent 6px,
+    transparent 12px
+  );
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
