@@ -46,6 +46,7 @@ export default function App() {
   const scrollLockTimerRef = useRef<number | null>(null);
   const hasHandledInitialResumeRef = useRef(false);
   const resumeTargetScrollYRef = useRef<number | null>(null);
+  const resolvedInitialSectionRef = useRef<SectionId | null>(null);
 
   const handleAutoRefresh = useCallback((cycle: number) => {
     setRefreshCycle(cycle);
@@ -142,37 +143,73 @@ export default function App() {
     }
 
     const initial = resolveSectionFromLocation(window.location.pathname, window.location.hash);
-    setActiveSection(initial.sectionId);
-    updateBrowserUrl(initial.sectionId, 'replace');
 
-    // Resume exact scroll offset only when returning from an auto-refresh snapshot
+    // Distinguish app-triggered auto-refresh from manual browser reload (F5 / Ctrl+R / Reload)
     if (!hasHandledInitialResumeRef.current) {
       hasHandledInitialResumeRef.current = true;
+
+      let resumedSection: SectionId | null = null;
       try {
         const rawResume = window.sessionStorage.getItem('dinesh_auto_refresh_resume_v1');
         if (rawResume) {
-          const parsed = JSON.parse(rawResume) as { scrollY?: number; path?: string; timestamp?: number };
+          const parsed = JSON.parse(rawResume) as {
+            source?: string;
+            scrollY?: number;
+            path?: string;
+            timestamp?: number;
+          };
           const ageMs = typeof parsed.timestamp === 'number' ? Date.now() - parsed.timestamp : Infinity;
+          const isAppSource = parsed.source === 'app' || parsed.source === undefined;
           if (
+            isAppSource &&
             typeof parsed.scrollY === 'number' &&
-            parsed.scrollY > 0 &&
-            ageMs < 350000
+            parsed.scrollY >= 0 &&
+            ageMs < 15000
           ) {
             resumeTargetScrollYRef.current = parsed.scrollY;
+            if (typeof parsed.path === 'string' && parsed.path.trim()) {
+              const pathOnly = parsed.path.split('?')[0].split('#')[0];
+              resumedSection = resolveSectionFromLocation(pathOnly, '').sectionId;
+            }
           }
           window.sessionStorage.removeItem('dinesh_auto_refresh_resume_v1');
         }
       } catch {
         // Ignore storage errors
       }
+
+      const navEntries =
+        typeof performance !== 'undefined' && typeof performance.getEntriesByType === 'function'
+          ? (performance.getEntriesByType('navigation') as PerformanceNavigationTiming[])
+          : [];
+      const navType = navEntries[0]?.type;
+      const legacyReload =
+        typeof performance !== 'undefined' &&
+        'navigation' in performance &&
+        (performance as unknown as { navigation?: { type?: number } }).navigation?.type === 1;
+      const isManualBrowserReload =
+        resumeTargetScrollYRef.current === null && (navType === 'reload' || legacyReload);
+
+      if (resumeTargetScrollYRef.current !== null && resumedSection) {
+        resolvedInitialSectionRef.current = resumedSection;
+      } else if (isManualBrowserReload) {
+        resolvedInitialSectionRef.current = 'hero';
+      } else {
+        resolvedInitialSectionRef.current = initial.sectionId;
+      }
     }
+
+    const targetSection = resolvedInitialSectionRef.current ?? initial.sectionId;
     const resumedScrollY = resumeTargetScrollYRef.current;
+
+    setActiveSection(targetSection);
+    updateBrowserUrl(targetSection, 'replace');
 
     const applyInitialScroll = () => {
       if (resumedScrollY !== null) {
         window.scrollTo({ top: resumedScrollY, left: 0, behavior: 'instant' });
       } else {
-        scrollToSection(initial.sectionId, 'instant');
+        scrollToSection(targetSection, 'instant');
       }
     };
 

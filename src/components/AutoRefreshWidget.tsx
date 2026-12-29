@@ -35,6 +35,7 @@ export const AutoRefreshWidget: React.FC<AutoRefreshWidgetProps> = ({
   const cycleRef = useRef(1);
   const toastTimerRef = useRef<number | null>(null);
   const spinTimerRef = useRef<number | null>(null);
+  const resumeCleanupTimerRef = useRef<number | null>(null);
 
   const triggerRefresh = useCallback(() => {
     const next = cycleRef.current + 1;
@@ -42,11 +43,12 @@ export const AutoRefreshWidget: React.FC<AutoRefreshWidgetProps> = ({
     const note = FUNNY_REFRESH_NOTES[(next - 2) % FUNNY_REFRESH_NOTES.length];
     const savedScrollY = window.scrollY;
 
-    // Store exact scroll position and route so any reload resumes where the user stopped
+    // Tag snapshot as app-initiated so an immediate app reload resumes right where the user stopped
     try {
       window.sessionStorage.setItem(
         RESUME_STATE_KEY,
         JSON.stringify({
+          source: 'app',
           scrollY: savedScrollY,
           path: `${window.location.pathname}${window.location.search}`,
           cycle: next,
@@ -56,6 +58,19 @@ export const AutoRefreshWidget: React.FC<AutoRefreshWidgetProps> = ({
     } catch {
       // Ignore storage quota errors
     }
+
+    // Remove temporary marker shortly after quiet in-place sync so a later manual browser reload goes to '/'
+    if (resumeCleanupTimerRef.current !== null) {
+      window.clearTimeout(resumeCleanupTimerRef.current);
+    }
+    resumeCleanupTimerRef.current = window.setTimeout(() => {
+      try {
+        window.sessionStorage.removeItem(RESUME_STATE_KEY);
+      } catch {
+        // Ignore storage errors
+      }
+      resumeCleanupTimerRef.current = null;
+    }, 1500);
 
     setCycle(next);
     setToastNote(note);
@@ -93,6 +108,7 @@ export const AutoRefreshWidget: React.FC<AutoRefreshWidgetProps> = ({
       document.removeEventListener('focusout', onFocusOut);
       if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
       if (spinTimerRef.current !== null) window.clearTimeout(spinTimerRef.current);
+      if (resumeCleanupTimerRef.current !== null) window.clearTimeout(resumeCleanupTimerRef.current);
     };
   }, []);
 
