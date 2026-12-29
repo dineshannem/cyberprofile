@@ -121,15 +121,15 @@ export const LabGallery: React.FC = () => {
   }, [selectedIndex, handlePrev, handleNext]);
 
   return (
-    <section id="gallery" className="py-20 bg-[#050505]/30 border-t border-[#1f1f23] relative overflow-hidden">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-10">
+    <section id="gallery" className="py-12 md:py-14 bg-[#050505]/30 border-t border-[#1f1f23] relative overflow-hidden">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-7">
         {/* Section Header */}
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.45 }}
-          className="flex flex-col md:flex-row md:items-end justify-between pb-6 border-b border-[#1f1f23] gap-4"
+          className="flex flex-col md:flex-row md:items-end justify-between pb-5 border-b border-[#1f1f23] gap-4"
         >
           <div>
             <div className="font-mono text-xs text-emerald-400 mb-2 flex items-center gap-2">
@@ -158,7 +158,7 @@ export const LabGallery: React.FC = () => {
             onClick={() => setSelectedIndex(0)}
             className="block w-full text-left cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
           >
-            <div className={`relative w-full ${featured.aspect} max-h-[480px] overflow-hidden bg-[#0a0a0d]`}>
+            <div className={`relative w-full ${featured.aspect} max-h-[400px] overflow-hidden bg-[#0a0a0d]`}>
               {brokenImages[featured.id] ? (
                 <div className="w-full h-full flex flex-col items-center justify-center gap-3 bg-gradient-to-br from-[#0f0f12] to-[#050505] p-6">
                   {renderFallbackIcon(featured.icon)}
@@ -168,6 +168,8 @@ export const LabGallery: React.FC = () => {
                 <img
                   src={featured.image}
                   alt={featured.alt}
+                  loading="lazy"
+                  decoding="async"
                   referrerPolicy="no-referrer"
                   onError={() => markBroken(featured.id)}
                   className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.03]"
@@ -227,6 +229,8 @@ export const LabGallery: React.FC = () => {
                     <img
                       src={item.image}
                       alt={item.alt}
+                      loading="lazy"
+                      decoding="async"
                       referrerPolicy="no-referrer"
                       onError={() => markBroken(item.id)}
                       className="w-full h-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"

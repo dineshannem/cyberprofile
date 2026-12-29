@@ -13,12 +13,14 @@ import {
   RotateCw,
   CornerDownLeft,
   Trophy,
-  CheckCircle2
+  CheckCircle2,
+  Gamepad2
 } from 'lucide-react';
 import { PROFILE_DATA } from '../data/profile';
 import { calculateCybersecurityExperience } from '../utils/experience';
 import { FUNNY_QUESTS, BONUS_FUNNY_COMMANDS } from '../data/funnyQuests';
 import { SectionId } from '../utils/routes';
+import { CyberRadarVisual } from './CyberRadarVisual';
 
 const USER_PORTRAIT_URL = '/assets/aistudio/Picsart_23-10-05_17-56-06-320_d7239b91.jpg';
 
@@ -65,6 +67,78 @@ interface MiniShellEntry {
   lines: Array<{ text: string; tone?: 'cyan' | 'emerald' | 'amber' | 'rose' | 'white' | 'muted' }>;
 }
 
+interface TypedProbeOutputProps {
+  probe: (typeof INTERACTIVE_WORKFLOWS)[number];
+  replayNonce: number;
+}
+
+const TypedProbeOutput: React.FC<TypedProbeOutputProps> = React.memo(({ probe, replayNonce }) => {
+  const [typedLength, setTypedLength] = useState(0);
+
+  useEffect(() => {
+    const targetCmd = probe.cmd;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setTypedLength(targetCmd.length);
+      return;
+    }
+
+    setTypedLength(0);
+    let i = 0;
+    const intervalId = window.setInterval(() => {
+      i += 1;
+      setTypedLength(i);
+      if (i >= targetCmd.length) {
+        window.clearInterval(intervalId);
+      }
+    }, 42);
+
+    return () => window.clearInterval(intervalId);
+  }, [probe.cmd, replayNonce]);
+
+  const isTypingDone = typedLength >= probe.cmd.length;
+  const typedCmdText = probe.cmd.slice(0, typedLength);
+
+  return (
+    <motion.div
+      key={`${probe.id}-${replayNonce}`}
+      initial={{ opacity: 0, y: 4 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -4 }}
+      transition={{ duration: 0.16 }}
+      className="space-y-1.5"
+    >
+      <div className="flex items-start gap-2">
+        <span className="text-emerald-400 shrink-0">$</span>
+        <span className="text-cyan-300 break-words leading-relaxed">
+          {typedCmdText}
+          {!isTypingDone && (
+            <span
+              className="inline-block w-2 h-3.5 bg-emerald-400 animate-cursor align-middle ml-1"
+              aria-hidden="true"
+            />
+          )}
+        </span>
+      </div>
+      {isTypingDone && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.18 }}
+          className="space-y-1"
+        >
+          <div className="pl-4 text-emerald-400 text-[11px] break-words leading-snug">
+            {probe.result}
+          </div>
+          <div className="pl-4 text-[11px] text-[#94a3b8] font-sans leading-snug">
+            {probe.detail}
+          </div>
+        </motion.div>
+      )}
+    </motion.div>
+  );
+});
+TypedProbeOutput.displayName = 'TypedProbeOutput';
+
 export const Hero: React.FC<HeroProps> = ({
   onOpenResumeModal,
   onNavigate,
@@ -75,7 +149,6 @@ export const Hero: React.FC<HeroProps> = ({
   const [probeIdx, setProbeIdx] = useState(0);
   const [autoCycle, setAutoCycle] = useState(true);
   const [replayNonce, setReplayNonce] = useState(0);
-  const [typedLength, setTypedLength] = useState(0);
   const [avatarFailed, setAvatarFailed] = useState(false);
 
   // Interactive mini-shell state right inside Hero workstation
@@ -95,30 +168,6 @@ export const Hero: React.FC<HeroProps> = ({
     }, 4800);
     return () => window.clearInterval(timer);
   }, [autoCycle]);
-
-  // Smooth typewriter typing effect for the active probe command
-  useEffect(() => {
-    const targetCmd = currentProbe.cmd;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setTypedLength(targetCmd.length);
-      return;
-    }
-
-    setTypedLength(0);
-    let i = 0;
-    const intervalId = window.setInterval(() => {
-      i += 1;
-      setTypedLength(i);
-      if (i >= targetCmd.length) {
-        window.clearInterval(intervalId);
-      }
-    }, 48);
-
-    return () => window.clearInterval(intervalId);
-  }, [currentProbe.cmd, replayNonce]);
-
-  const isTypingDone = typedLength >= currentProbe.cmd.length;
-  const typedCmdText = currentProbe.cmd.slice(0, typedLength);
 
   const runHeroCommand = (raw: string) => {
     const cleaned = raw.trim();
@@ -203,10 +252,10 @@ export const Hero: React.FC<HeroProps> = ({
   };
 
   return (
-    <section id="hero" className="relative pt-28 pb-16 md:pt-36 md:pb-24 overflow-hidden">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-10">
+    <section id="hero" className="relative pt-24 pb-10 md:pt-28 md:pb-14 overflow-hidden">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-6 md:space-y-8">
         {/* Split-Screen Editorial Hero */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
           {/* Left Column */}
           <motion.div
             initial={{ opacity: 0, y: 18 }}
@@ -306,6 +355,21 @@ export const Hero: React.FC<HeroProps> = ({
                 <Radar className="w-4 h-4 text-cyan-400" />
                 <span>Launch Cyber Shell</span>
               </motion.a>
+
+              <motion.a
+                whileHover={{ y: -2 }}
+                whileTap={{ scale: 0.98 }}
+                href="/game"
+                onClick={e => {
+                  if (!onNavigate || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                  e.preventDefault();
+                  onNavigate('game');
+                }}
+                className="px-4 py-3 rounded bg-[#0f0f12] hover:bg-[#141418] border border-[#1f1f23] hover:border-amber-400/50 text-amber-300 font-medium inline-flex items-center gap-2 transition-colors whitespace-nowrap shrink-0"
+              >
+                <Gamepad2 className="w-4 h-4 text-amber-400" />
+                <span>Play Game</span>
+              </motion.a>
             </div>
           </motion.div>
 
@@ -314,9 +378,14 @@ export const Hero: React.FC<HeroProps> = ({
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-5 flex"
+            className="lg:col-span-5 flex relative"
           >
-            <div className="w-full rounded bg-[#0f0f12]/90 backdrop-blur-md border border-[#1f1f23] p-5 flex flex-col justify-between space-y-4">
+            {/* Ambient rotating cybersecurity radar shield behind console */}
+            <CyberRadarVisual
+              size={300}
+              className="hidden lg:flex absolute -top-12 -right-10 opacity-40 z-0"
+            />
+            <div className="w-full rounded bg-[#0f0f12]/95 border border-[#1f1f23] p-4 sm:p-5 flex flex-col justify-between space-y-3.5 relative z-10">
               {/* Researcher Visual Slot & Terminal Header */}
               <div className="flex items-center justify-between gap-2 border-b border-[#1f1f23] pb-3 font-mono text-xs">
                 <div className="flex items-center gap-3 min-w-0">
@@ -327,6 +396,7 @@ export const Hero: React.FC<HeroProps> = ({
                       <img
                         src={USER_PORTRAIT_URL}
                         alt="Annem Dinesh Kumar Reddy"
+                        decoding="async"
                         referrerPolicy="no-referrer"
                         onError={() => setAvatarFailed(true)}
                         className="w-full h-full object-cover object-[42%_34%] scale-[1.35] contrast-[1.05] brightness-[0.96]"
@@ -449,42 +519,11 @@ export const Hero: React.FC<HeroProps> = ({
                       </motion.div>
                     ) : (
                       <AnimatePresence mode="wait">
-                        <motion.div
+                        <TypedProbeOutput
                           key={`${currentProbe.id}-${replayNonce}`}
-                          initial={{ opacity: 0, y: 4 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0, y: -4 }}
-                          transition={{ duration: 0.18 }}
-                          className="space-y-1.5"
-                        >
-                          <div className="flex items-start gap-2">
-                            <span className="text-emerald-400 shrink-0">$</span>
-                            <span className="text-cyan-300 break-words leading-relaxed">
-                              {typedCmdText}
-                              {!isTypingDone && (
-                                <span
-                                  className="inline-block w-2 h-3.5 bg-emerald-400 animate-cursor align-middle ml-1"
-                                  aria-hidden="true"
-                                />
-                              )}
-                            </span>
-                          </div>
-                          {isTypingDone && (
-                            <motion.div
-                              initial={{ opacity: 0 }}
-                              animate={{ opacity: 1 }}
-                              transition={{ duration: 0.2 }}
-                              className="space-y-1"
-                            >
-                              <div className="pl-4 text-emerald-400 text-[11px] break-words leading-snug">
-                                {currentProbe.result}
-                              </div>
-                              <div className="pl-4 text-[11px] text-[#94a3b8] font-sans leading-snug">
-                                {currentProbe.detail}
-                              </div>
-                            </motion.div>
-                          )}
-                        </motion.div>
+                          probe={currentProbe}
+                          replayNonce={replayNonce}
+                        />
                       </AnimatePresence>
                     )}
                   </div>
@@ -598,7 +637,7 @@ export const Hero: React.FC<HeroProps> = ({
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4, delay: 0.18, ease: [0.16, 1, 0.3, 1] }}
             whileHover={{ y: -3 }}
-            className="p-5 rounded bg-[#0f0f12]/90 backdrop-blur-sm border border-[#1f1f23] hover:border-emerald-500/45 transition-colors space-y-1 block group"
+            className="p-5 rounded bg-[#0f0f12]/95 border border-[#1f1f23] hover:border-emerald-500/45 transition-colors space-y-1 block group"
           >
             <div className="text-2xl sm:text-3xl font-extrabold font-mono text-emerald-400 flex items-center gap-2">
               <span>Rednek</span>
@@ -634,7 +673,7 @@ export const Hero: React.FC<HeroProps> = ({
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4, delay: 0.24 + idx * 0.06, ease: [0.16, 1, 0.3, 1] }}
               whileHover={{ y: -3 }}
-              className="p-5 rounded bg-[#0f0f12]/90 backdrop-blur-sm border border-[#1f1f23] hover:border-emerald-500/45 transition-colors space-y-1"
+              className="p-5 rounded bg-[#0f0f12]/95 border border-[#1f1f23] hover:border-emerald-500/45 transition-colors space-y-1"
             >
               <div className={`text-2xl sm:text-3xl font-extrabold font-mono tabular-nums ${kpi.accent}`}>
                 {kpi.value}

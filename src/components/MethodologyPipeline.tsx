@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Layers, CheckCircle2, FileText } from 'lucide-react';
 import { PROFILE_DATA, MethodologyStep } from '../data/profile';
+import { CyberDataStreamRibbon } from './CyberAnimations';
 
 export const MethodologyPipeline: React.FC = () => {
   const [activeStep, setActiveStep] = useState<number>(0);
@@ -10,7 +11,7 @@ export const MethodologyPipeline: React.FC = () => {
   const currentStep = steps[activeStep];
 
   return (
-    <section id="methodology" className="py-20 bg-[#050505]/30 border-t border-[#1f1f23] relative">
+    <section id="methodology" className="py-12 md:py-14 bg-[#050505]/30 border-t border-[#1f1f23] relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Section Header */}
         <motion.div
@@ -18,7 +19,7 @@ export const MethodologyPipeline: React.FC = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.45 }}
-          className="flex flex-col md:flex-row md:items-end justify-between mb-12 pb-6 border-b border-[#1f1f23] gap-4"
+          className="flex flex-col md:flex-row md:items-end justify-between mb-7 pb-5 border-b border-[#1f1f23] gap-4"
         >
           <div>
             <div className="font-mono text-xs text-emerald-400 mb-2 flex items-center gap-2">
@@ -34,8 +35,11 @@ export const MethodologyPipeline: React.FC = () => {
           </p>
         </motion.div>
 
+        {/* Optical Packet Stream Flow */}
+        <CyberDataStreamRibbon className="mb-6" />
+
         {/* Horizontal / Grid Timeline Pipeline */}
-        <div className="grid grid-cols-2 sm:grid-cols-5 md:grid-cols-10 gap-2 mb-8">
+        <div className="grid grid-cols-2 sm:grid-cols-5 md:grid-cols-10 gap-2 mb-6">
           {steps.map((s, idx) => {
             const isSelected = activeStep === idx;
             return (

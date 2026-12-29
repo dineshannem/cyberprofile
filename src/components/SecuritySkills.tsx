@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ShieldAlert, Target, Activity, Terminal, Search } from 'lucide-react';
 import { PROFILE_DATA, SkillCategory } from '../data/profile';
+import { CyberHexHoneycomb } from './CyberAnimations';
 
 function getProficiencyRatio(level?: string): number {
   switch ((level || '').toLowerCase()) {
@@ -50,7 +51,7 @@ export const SecuritySkills: React.FC = () => {
     .filter(cat => cat.filteredSkills.length > 0 || !searchQuery);
 
   return (
-    <section id="skills" className="py-20 bg-[#050505]/30 border-t border-[#1f1f23] relative">
+    <section id="skills" className="py-12 md:py-14 bg-[#050505]/30 border-t border-[#1f1f23] relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Section Header */}
         <motion.div
@@ -58,7 +59,7 @@ export const SecuritySkills: React.FC = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.45 }}
-          className="flex flex-col md:flex-row md:items-end justify-between mb-10 pb-6 border-b border-[#1f1f23]"
+          className="flex flex-col md:flex-row md:items-end justify-between mb-7 pb-5 border-b border-[#1f1f23]"
         >
           <div>
             <div className="font-mono text-xs text-emerald-400 tracking-widest uppercase mb-2 flex items-center gap-2">
@@ -69,13 +70,16 @@ export const SecuritySkills: React.FC = () => {
               Cybersecurity Expertise
             </h2>
           </div>
-          <p className="mt-2 md:mt-0 text-xs font-mono text-[#94a3b8] max-w-md">
-            Structured skillsets across web application security, manual penetration testing, SOC workflows, and Linux system engineering.
-          </p>
+          <div className="mt-2 md:mt-0 flex items-center gap-4">
+            <p className="text-xs font-mono text-[#94a3b8] max-w-md">
+              Structured skillsets across web application security, manual penetration testing, SOC workflows, and Linux system engineering.
+            </p>
+            <CyberHexHoneycomb className="hidden md:block w-28 h-20" />
+          </div>
         </motion.div>
 
         {/* Filter and Search Bar */}
-        <div className="flex flex-col md:flex-row items-center justify-between gap-4 mb-8">
+        <div className="flex flex-col md:flex-row items-center justify-between gap-3 mb-6">
           {/* Category Tabs with Shared Animated Indicator */}
           <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
             <button
@@ -146,7 +150,7 @@ export const SecuritySkills: React.FC = () => {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.22 }}
-            className="space-y-10"
+            className="space-y-6"
           >
             {visibleCategories.length === 0 ? (
               <div className="bg-[#0f0f12] border border-[#1f1f23] rounded p-8 text-center font-mono space-y-3">
@@ -166,7 +170,7 @@ export const SecuritySkills: React.FC = () => {
               </div>
             ) : (
               visibleCategories.map(cat => (
-                <div key={cat.id} className="bg-[#0f0f12] border border-[#1f1f23] rounded p-6 space-y-6">
+                <div key={cat.id} className="bg-[#0f0f12] border border-[#1f1f23] rounded p-5 space-y-5">
                   {/* Category Header */}
                   <div className="flex items-center gap-3 border-b border-[#1f1f23] pb-4">
                     <div className="p-2.5 rounded bg-[#050505] border border-[#1f1f23]">
@@ -185,8 +189,12 @@ export const SecuritySkills: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* Skills Grid with Animated Proficiency Scale Bars */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+                  {/* Skills Grid with Balanced Columns & Animated Proficiency Scale Bars */}
+                  <div
+                    className={`grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 ${
+                      cat.filteredSkills.length === 6 ? 'lg:grid-cols-3' : 'lg:grid-cols-4'
+                    } gap-3`}
+                  >
                     {cat.filteredSkills.map((skill, idx) => {
                       const ratio = getProficiencyRatio(skill.level);
                       return (

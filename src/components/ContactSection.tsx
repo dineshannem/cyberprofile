@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Mail, Linkedin, Github, Download, Check, Send, AlertCircle, Loader2 } from 'lucide-react';
 import { PROFILE_DATA } from '../data/profile';
+import { CyberDataStreamRibbon } from './CyberAnimations';
 
 interface ContactSectionProps {
   onOpenResumeModal: () => void;
@@ -122,8 +123,10 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenResumeModa
           </h2>
         </div>
 
+        <CyberDataStreamRibbon />
+
         {/* Single-Elevation Split Frame */}
-        <div className="rounded-xl bg-[#0c1118]/90 backdrop-blur-md border border-white/[0.08] overflow-hidden grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-white/[0.08]">
+        <div className="rounded-xl bg-[#0c1118]/95 border border-white/[0.08] overflow-hidden grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-white/[0.08]">
           {/* Left Direct Channels (Hairline List) */}
           <div className="lg:col-span-5 divide-y divide-white/[0.08] font-mono text-xs flex flex-col justify-between">
             <div className="p-6 space-y-2.5">

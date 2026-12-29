@@ -1,0 +1,199 @@
+import React, { useEffect, useState, useCallback, useRef } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
+import { RefreshCw, Pause, Play } from 'lucide-react';
+
+const REFRESH_INTERVAL_SECONDS = 300;
+const RESUME_STATE_KEY = 'dinesh_auto_refresh_resume_v1';
+
+const FUNNY_REFRESH_NOTES = [
+  'Synced quietly right where you left off.',
+  'Checked under the bed for stray .env files.',
+  'Blocked 0 hackers (they saw the code & respected it).',
+  'Intern stopped before typing rm -rf /.',
+  'Coffee levels re-verified. Production still upright.',
+  'X-Original-URL stripped again just in case.',
+  'Session refreshed — no Friday 5:59 PM deploys detected.'
+];
+
+interface AutoRefreshWidgetProps {
+  isGameActive: boolean;
+  isModalOpen: boolean;
+  onRefresh: (cycle: number, note: string) => void;
+}
+
+export const AutoRefreshWidget: React.FC<AutoRefreshWidgetProps> = ({
+  isGameActive,
+  isModalOpen,
+  onRefresh
+}) => {
+  const [secondsLeft, setSecondsLeft] = useState(REFRESH_INTERVAL_SECONDS);
+  const [paused, setPaused] = useState(false);
+  const [cycle, setCycle] = useState(1);
+  const [isTyping, setIsTyping] = useState(false);
+  const [spinning, setSpinning] = useState(false);
+  const [toastNote, setToastNote] = useState<string | null>(null);
+  const cycleRef = useRef(1);
+  const toastTimerRef = useRef<number | null>(null);
+  const spinTimerRef = useRef<number | null>(null);
+
+  const triggerRefresh = useCallback(() => {
+    const next = cycleRef.current + 1;
+    cycleRef.current = next;
+    const note = FUNNY_REFRESH_NOTES[(next - 2) % FUNNY_REFRESH_NOTES.length];
+    const savedScrollY = window.scrollY;
+
+    // Store exact scroll position and route so any reload resumes where the user stopped
+    try {
+      window.sessionStorage.setItem(
+        RESUME_STATE_KEY,
+        JSON.stringify({
+          scrollY: savedScrollY,
+          path: `${window.location.pathname}${window.location.search}`,
+          cycle: next,
+          timestamp: Date.now()
+        })
+      );
+    } catch {
+      // Ignore storage quota errors
+    }
+
+    setCycle(next);
+    setToastNote(note);
+    onRefresh(next, note);
+
+    // Keep viewport anchored exactly where the user stopped
+    window.requestAnimationFrame(() => {
+      if (Math.abs(window.scrollY - savedScrollY) > 2) {
+        window.scrollTo({ top: savedScrollY, behavior: 'instant' });
+      }
+    });
+
+    if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = window.setTimeout(() => setToastNote(null), 3200);
+    setSecondsLeft(REFRESH_INTERVAL_SECONDS);
+    setSpinning(true);
+    if (spinTimerRef.current !== null) window.clearTimeout(spinTimerRef.current);
+    spinTimerRef.current = window.setTimeout(() => setSpinning(false), 850);
+  }, [onRefresh]);
+
+  useEffect(() => {
+    const onFocusIn = (e: FocusEvent) => {
+      const el = e.target as HTMLElement | null;
+      if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT')) {
+        setIsTyping(true);
+      }
+    };
+    const onFocusOut = () => {
+      setIsTyping(false);
+    };
+    document.addEventListener('focusin', onFocusIn);
+    document.addEventListener('focusout', onFocusOut);
+    return () => {
+      document.removeEventListener('focusin', onFocusIn);
+      document.removeEventListener('focusout', onFocusOut);
+      if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
+      if (spinTimerRef.current !== null) window.clearTimeout(spinTimerRef.current);
+    };
+  }, []);
+
+  const deferred = isGameActive || isModalOpen || isTyping;
+
+  useEffect(() => {
+    if (paused || deferred) return;
+    const interval = window.setInterval(() => {
+      setSecondsLeft(prev => {
+        if (prev <= 1) {
+          window.setTimeout(() => triggerRefresh(), 0);
+          return REFRESH_INTERVAL_SECONDS;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => window.clearInterval(interval);
+  }, [paused, deferred, triggerRefresh]);
+
+  const mins = String(Math.floor(secondsLeft / 60)).padStart(2, '0');
+  const secs = String(secondsLeft % 60).padStart(2, '0');
+  const progress = (REFRESH_INTERVAL_SECONDS - secondsLeft) / REFRESH_INTERVAL_SECONDS;
+  const radius = 9;
+  const circumference = 2 * Math.PI * radius;
+  const dashOffset = circumference * (1 - progress);
+
+  return (
+    <div className="fixed bottom-3 right-3 sm:bottom-4 sm:right-4 z-40 flex flex-col items-end gap-2 font-mono text-[11px]">
+      <AnimatePresence>
+        {toastNote && (
+          <motion.div
+            initial={{ opacity: 0, y: 8, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 6, scale: 0.97 }}
+            transition={{ duration: 0.2 }}
+            className="max-w-[248px] px-3 py-2 rounded bg-[#0f0f12]/95 border border-emerald-500/45 text-emerald-300 shadow-lg"
+          >
+            <div className="text-[10px] text-cyan-300 font-bold mb-0.5">
+              5-MIN SYNC #{cycle}
+            </div>
+            <div className="text-slate-200 leading-snug">{toastNote}</div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <div className="flex items-center gap-2 px-2.5 py-1.5 rounded bg-[#0f0f12]/95 border border-[#1f1f23] hover:border-emerald-500/40 shadow-lg transition-colors">
+        <svg className="w-4 h-4 -rotate-90 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+          <circle
+            cx="12"
+            cy="12"
+            r={radius}
+            fill="none"
+            stroke="#1f1f23"
+            strokeWidth="2.4"
+          />
+          <circle
+            cx="12"
+            cy="12"
+            r={radius}
+            fill="none"
+            stroke={paused || deferred ? '#f59e0b' : '#10b981'}
+            strokeWidth="2.4"
+            strokeLinecap="round"
+            strokeDasharray={circumference}
+            strokeDashoffset={dashOffset}
+          />
+        </svg>
+
+        <span
+          className={`tabular-nums whitespace-nowrap ${
+            paused || deferred ? 'text-amber-300' : 'text-slate-200'
+          }`}
+          title={
+            deferred
+              ? '5-min refresh held while you are typing, playing, or viewing a modal'
+              : `Auto-refreshes seamlessly every 5 minutes without interrupting you (Cycle #${cycle})`
+          }
+        >
+          <span className="text-[#94a3b8] mr-1.5">5m refresh</span>
+          {paused ? 'Paused' : deferred ? 'Held' : `${mins}:${secs}`}
+        </span>
+
+        <button
+          type="button"
+          onClick={() => setPaused(p => !p)}
+          aria-label={paused ? 'Resume 5-minute auto-refresh' : 'Pause 5-minute auto-refresh'}
+          className="p-1 rounded bg-[#050505] border border-[#1f1f23] text-[#94a3b8] hover:text-emerald-400 hover:border-emerald-500/40 transition-colors cursor-pointer"
+        >
+          {paused ? <Play className="w-3 h-3" /> : <Pause className="w-3 h-3" />}
+        </button>
+
+        <button
+          type="button"
+          onClick={triggerRefresh}
+          aria-label="Refresh view quietly now"
+          title="Refresh quietly now"
+          className="p-1 rounded bg-[#050505] border border-[#1f1f23] text-[#94a3b8] hover:text-cyan-300 hover:border-cyan-500/40 transition-colors cursor-pointer"
+        >
+          <RefreshCw className={`w-3 h-3 ${spinning ? 'animate-spin text-emerald-400' : ''}`} />
+        </button>
+      </div>
+    </div>
+  );
+};

@@ -14,6 +14,7 @@ import { AssessmentExperience } from './components/AssessmentExperience';
 import { SecuritySkills } from './components/SecuritySkills';
 import { MethodologyPipeline } from './components/MethodologyPipeline';
 import { LinuxTerminal } from './components/LinuxTerminal';
+import { PatchOrPanicGame } from './components/PatchOrPanicGame';
 import { NetworkTopology } from './components/NetworkTopology';
 import { Projects } from './components/Projects';
 import { Certifications } from './components/Certifications';
@@ -21,6 +22,7 @@ import { Education } from './components/Education';
 import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
 import { ResumeModal } from './components/ResumeModal';
+import { AutoRefreshWidget } from './components/AutoRefreshWidget';
 import {
   SECTION_IDS,
   SECTION_TITLES,
@@ -36,8 +38,16 @@ export default function App() {
     return resolveSectionFromLocation(window.location.pathname, window.location.hash).sectionId;
   });
   const [unlockedQuests, setUnlockedQuests] = useState<string[]>([]);
+  const [isGameActive, setIsGameActive] = useState(false);
+  const [refreshCycle, setRefreshCycle] = useState(0);
   const isProgrammaticScrollRef = useRef(false);
   const scrollLockTimerRef = useRef<number | null>(null);
+  const hasHandledInitialResumeRef = useRef(false);
+  const resumeTargetScrollYRef = useRef<number | null>(null);
+
+  const handleAutoRefresh = useCallback((cycle: number) => {
+    setRefreshCycle(cycle);
+  }, []);
 
   const handleUnlockQuest = useCallback((cmd: string) => {
     setUnlockedQuests(prev => (prev.includes(cmd) ? prev : [...prev, cmd]));
@@ -131,8 +141,35 @@ export default function App() {
     setActiveSection(initial.sectionId);
     updateBrowserUrl(initial.sectionId, 'replace');
 
+    // Resume exact scroll offset only when returning from an auto-refresh snapshot
+    if (!hasHandledInitialResumeRef.current) {
+      hasHandledInitialResumeRef.current = true;
+      try {
+        const rawResume = window.sessionStorage.getItem('dinesh_auto_refresh_resume_v1');
+        if (rawResume) {
+          const parsed = JSON.parse(rawResume) as { scrollY?: number; path?: string; timestamp?: number };
+          const ageMs = typeof parsed.timestamp === 'number' ? Date.now() - parsed.timestamp : Infinity;
+          if (
+            typeof parsed.scrollY === 'number' &&
+            parsed.scrollY > 0 &&
+            ageMs < 350000
+          ) {
+            resumeTargetScrollYRef.current = parsed.scrollY;
+          }
+          window.sessionStorage.removeItem('dinesh_auto_refresh_resume_v1');
+        }
+      } catch {
+        // Ignore storage errors
+      }
+    }
+    const resumedScrollY = resumeTargetScrollYRef.current;
+
     const applyInitialScroll = () => {
-      scrollToSection(initial.sectionId, 'instant');
+      if (resumedScrollY !== null) {
+        window.scrollTo({ top: resumedScrollY, left: 0, behavior: 'instant' });
+      } else {
+        scrollToSection(initial.sectionId, 'instant');
+      }
     };
 
     applyInitialScroll();
@@ -172,11 +209,13 @@ export default function App() {
   useEffect(() => {
     const visibleRatios = new Map<string, number>();
 
-    const pickActiveSection = () => {
+    let scrollRafId = 0;
+
+    const pickActiveSection = (allowLayoutFallback: boolean) => {
       if (isProgrammaticScrollRef.current) return;
 
       if (window.scrollY < 100) {
-        setActiveSection('hero');
+        setActiveSection(prev => (prev === 'hero' ? prev : 'hero'));
         return;
       }
 
@@ -190,15 +229,18 @@ export default function App() {
         }
       }
       if (bestId) {
-        setActiveSection(bestId);
+        setActiveSection(prev => (prev === bestId ? prev : bestId));
         return;
       }
+
+      if (!allowLayoutFallback) return;
 
       const probeY = window.scrollY + window.innerHeight * 0.35;
       for (let i = SECTION_IDS.length - 1; i >= 0; i--) {
         const el = document.getElementById(SECTION_IDS[i]);
         if (el && el.offsetTop <= probeY) {
-          setActiveSection(SECTION_IDS[i]);
+          const matchedId = SECTION_IDS[i];
+          setActiveSection(prev => (prev === matchedId ? prev : matchedId));
           break;
         }
       }
@@ -209,7 +251,7 @@ export default function App() {
         for (const entry of entries) {
           visibleRatios.set(entry.target.id, entry.isIntersecting ? entry.intersectionRatio : 0);
         }
-        pickActiveSection();
+        pickActiveSection(false);
       },
       {
         rootMargin: '-25% 0px -35% 0px',
@@ -223,16 +265,20 @@ export default function App() {
     }
 
     const onScroll = () => {
-      if (isProgrammaticScrollRef.current) return;
-      if (window.scrollY < 100) {
-        setActiveSection('hero');
-      } else {
-        pickActiveSection();
-      }
+      if (isProgrammaticScrollRef.current || scrollRafId) return;
+      scrollRafId = window.requestAnimationFrame(() => {
+        scrollRafId = 0;
+        if (window.scrollY < 100) {
+          setActiveSection(prev => (prev === 'hero' ? prev : 'hero'));
+        } else {
+          pickActiveSection(true);
+        }
+      });
     };
 
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => {
+      if (scrollRafId) window.cancelAnimationFrame(scrollRafId);
       observer.disconnect();
       window.removeEventListener('scroll', onScroll);
     };
@@ -250,6 +296,15 @@ export default function App() {
         <CyberBackground activeSection={activeSection} />
         <CustomCursor />
         <ScrollProgressBar />
+
+        {/* Non-intrusive top hairline pulse during 5-minute sync */}
+        {refreshCycle > 0 && (
+          <div
+            key={refreshCycle}
+            aria-hidden="true"
+            className="fixed inset-x-0 top-0 h-[2px] z-[58] pointer-events-none bg-gradient-to-r from-emerald-400/0 via-cyan-300/75 to-emerald-400/0 opacity-0 transition-opacity duration-500"
+          />
+        )}
 
         <Navbar
           activeSection={activeSection}
@@ -277,6 +332,7 @@ export default function App() {
             onUnlockQuest={handleUnlockQuest}
             onResetQuests={handleResetQuests}
           />
+          <PatchOrPanicGame onActiveChange={setIsGameActive} />
           <NetworkTopology />
           <Projects />
           <Certifications />
@@ -287,6 +343,12 @@ export default function App() {
         <Footer
           onOpenResumeModal={() => setResumeModalOpen(true)}
           onNavigate={handleNavigate}
+        />
+
+        <AutoRefreshWidget
+          isGameActive={isGameActive}
+          isModalOpen={resumeModalOpen}
+          onRefresh={handleAutoRefresh}
         />
 
         <ResumeModal

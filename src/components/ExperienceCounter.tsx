@@ -3,6 +3,7 @@ import { motion } from 'motion/react';
 import { Clock, Calendar, Zap } from 'lucide-react';
 import { PROFILE_DATA } from '../data/profile';
 import { calculateCybersecurityExperience } from '../utils/experience';
+import { CyberRadarVisual } from './CyberRadarVisual';
 
 export const ExperienceCounter: React.FC = () => {
   const [now, setNow] = useState(new Date());
@@ -31,7 +32,12 @@ export const ExperienceCounter: React.FC = () => {
   ];
 
   return (
-    <section id="experience" className="py-16 bg-[#050505]/30 border-y border-[#1f1f23] relative overflow-hidden">
+    <section id="experience" className="py-10 md:py-12 bg-[#050505]/30 border-y border-[#1f1f23] relative overflow-hidden">
+      <CyberRadarVisual
+        size={420}
+        showShieldCore={false}
+        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-20 z-0"
+      />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Header */}
         <motion.div
@@ -39,7 +45,7 @@ export const ExperienceCounter: React.FC = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.25 }}
           transition={{ duration: 0.45 }}
-          className="text-center max-w-3xl mx-auto mb-10"
+          className="text-center max-w-3xl mx-auto mb-6"
         >
           <div className="inline-flex items-center gap-2 font-mono text-xs text-emerald-400 mb-3">
             <Clock className="w-4 h-4" />
@@ -69,7 +75,7 @@ export const ExperienceCounter: React.FC = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.5 }}
-          className="max-w-4xl mx-auto bg-[#0f0f12]/90 backdrop-blur-md border border-[#1f1f23] rounded p-6 sm:p-8 relative overflow-hidden"
+          className="max-w-4xl mx-auto bg-[#0f0f12]/95 border border-[#1f1f23] rounded p-5 sm:p-6 relative overflow-hidden"
         >
           {/* Subtle animated sweep line */}
           <motion.div

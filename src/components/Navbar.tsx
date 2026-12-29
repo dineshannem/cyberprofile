@@ -13,6 +13,7 @@ const NAV_LINKS: Array<{ name: string; sectionId: SectionId }> = [
   { name: 'Findings', sectionId: 'findings' },
   { name: 'Skills', sectionId: 'skills' },
   { name: 'Terminal', sectionId: 'linux' },
+  { name: 'Game', sectionId: 'game' },
   { name: 'Contact', sectionId: 'contact' }
 ];
 
@@ -49,7 +50,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         isScrolled
-          ? 'bg-[#050505]/92 backdrop-blur-md border-b border-[#1f1f23] py-3.5'
+          ? 'bg-[#050505]/95 backdrop-blur-[4px] border-b border-[#1f1f23] py-3.5'
           : 'bg-transparent py-4'
       }`}
     >
@@ -108,7 +109,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       </div>
 
       {mobileMenuOpen && (
-        <div className="md:hidden bg-[#0f0f12]/98 border-b border-[#1f1f23] backdrop-blur-xl px-4 py-4 space-y-3">
+        <div className="md:hidden bg-[#0f0f12] border-b border-[#1f1f23] px-4 py-4 space-y-3">
           <div className="grid grid-cols-2 gap-2">
             {NAV_LINKS.map(link => {
               const isActive = activeSection === link.sectionId;

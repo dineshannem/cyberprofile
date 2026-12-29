@@ -2,12 +2,13 @@ import React from 'react';
 import { motion } from 'motion/react';
 import { GraduationCap, Calendar, CheckCircle2 } from 'lucide-react';
 import { PROFILE_DATA, EducationItem } from '../data/profile';
+import { CyberOrbitalKey } from './CyberAnimations';
 
 export const Education: React.FC = () => {
   const eduList = PROFILE_DATA.education as EducationItem[];
 
   return (
-    <section id="education" className="py-20 bg-[#050505]/30 border-t border-[#1f1f23] relative">
+    <section id="education" className="py-12 md:py-14 bg-[#050505]/30 border-t border-[#1f1f23] relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Section Header */}
         <motion.div
@@ -15,7 +16,7 @@ export const Education: React.FC = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.45 }}
-          className="flex flex-col md:flex-row md:items-end justify-between mb-10 pb-6 border-b border-[#1f1f23]"
+          className="flex flex-col md:flex-row md:items-end justify-between mb-6 pb-5 border-b border-[#1f1f23]"
         >
           <div>
             <div className="font-mono text-xs text-emerald-400 tracking-widest uppercase mb-2 flex items-center gap-2">
@@ -26,9 +27,12 @@ export const Education: React.FC = () => {
               Education
             </h2>
           </div>
-          <p className="mt-2 md:mt-0 text-xs font-mono text-[#94a3b8] max-w-md">
-            B.Tech Electronics &amp; Communication Engineering (ECE) foundations paired with networking, signal systems, and hands-on cybersecurity lab training.
-          </p>
+          <div className="mt-2 md:mt-0 flex items-center gap-4">
+            <p className="text-xs font-mono text-[#94a3b8] max-w-md">
+              B.Tech Electronics &amp; Communication Engineering (ECE) foundations paired with networking, signal systems, and hands-on cybersecurity lab training.
+            </p>
+            <CyberOrbitalKey size={72} className="hidden md:block" />
+          </div>
         </motion.div>
 
         {/* Education Timeline with Animated Drawing Spine */}

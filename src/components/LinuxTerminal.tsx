@@ -260,7 +260,7 @@ export const LinuxTerminal: React.FC<LinuxTerminalProps> = ({
   };
 
   return (
-    <section id="linux" className="py-20 bg-[#050505]/30 border-t border-[#1f1f23] relative">
+    <section id="linux" className="py-12 md:py-14 bg-[#050505]/30 border-t border-[#1f1f23] relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Section Header */}
         <motion.div
@@ -268,7 +268,7 @@ export const LinuxTerminal: React.FC<LinuxTerminalProps> = ({
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.45 }}
-          className="flex flex-col md:flex-row md:items-end justify-between mb-12 pb-6 border-b border-[#1f1f23] gap-4"
+          className="flex flex-col md:flex-row md:items-end justify-between mb-7 pb-5 border-b border-[#1f1f23] gap-4"
         >
           <div>
             <div className="font-mono text-xs text-emerald-400 mb-2 flex items-center gap-2">
@@ -285,7 +285,7 @@ export const LinuxTerminal: React.FC<LinuxTerminalProps> = ({
         </motion.div>
 
         {/* Linux Capabilities Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-10">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 mb-6">
           {[
             { title: 'CLI & Bash Recon', desc: 'Custom shell pipelines using curl, dig, jq, and ffuf for origin IP & 403 testing.' },
             { title: 'Permissions & ACLs', desc: 'Auditing file access control, privilege escalation vectors, and service permissions.' },

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { motion } from 'motion/react';
 import { UserCheck, Shield, Globe, CheckCircle2 } from 'lucide-react';
 import { PROFILE_DATA } from '../data/profile';
+import { CyberLockPulse } from './CyberAnimations';
 
 const PORTRAIT_IMAGE_URL = '/assets/aistudio/Picsart_23-10-05_17-56-06-320_d7239b91.jpg';
 
@@ -9,7 +10,7 @@ export const About: React.FC = () => {
   const [portraitFailed, setPortraitFailed] = useState(false);
 
   return (
-    <section id="about" className="py-20 relative bg-[#050505]/30 border-t border-[#1f1f23]">
+    <section id="about" className="py-12 md:py-14 relative bg-[#050505]/30 border-t border-[#1f1f23]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Section Header */}
         <motion.div
@@ -17,7 +18,7 @@ export const About: React.FC = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.45 }}
-          className="flex flex-col md:flex-row md:items-end justify-between mb-12 pb-6 border-b border-[#1f1f23]"
+          className="flex flex-col md:flex-row md:items-end justify-between mb-8 pb-5 border-b border-[#1f1f23]"
         >
           <div>
             <div className="font-mono text-xs text-emerald-400 mb-2 flex items-center gap-2">
@@ -28,30 +29,33 @@ export const About: React.FC = () => {
               About Annem Dinesh Kumar Reddy
             </h2>
           </div>
-          <div className="mt-4 md:mt-0 font-mono text-xs text-[#94a3b8]">
-            Employee @{' '}
-            <a
-              href={PROFILE_DATA.personal.companyWebsite}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-emerald-400 hover:text-emerald-300 underline underline-offset-4 font-semibold"
-            >
-              Rednek (rednek.in)
-            </a>
-            {' · '}
-            <span className="text-cyan-300">B.Tech ECE (2021–2025)</span>
+          <div className="mt-4 md:mt-0 flex items-center gap-4">
+            <div className="font-mono text-xs text-[#94a3b8]">
+              Employee @{' '}
+              <a
+                href={PROFILE_DATA.personal.companyWebsite}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-emerald-400 hover:text-emerald-300 underline underline-offset-4 font-semibold"
+              >
+                Rednek (rednek.in)
+              </a>
+              {' · '}
+              <span className="text-cyan-300">B.Tech ECE (2021–2025)</span>
+            </div>
+            <CyberLockPulse className="hidden sm:block w-16 h-16" />
           </div>
         </motion.div>
 
         {/* Content Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
           {/* Main Description */}
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.15 }}
             transition={{ duration: 0.45 }}
-            className="lg:col-span-7 space-y-6"
+            className="lg:col-span-7 flex flex-col justify-between gap-5"
           >
             <div className="cyber-card p-6 rounded space-y-4">
               <h3 className="text-xl font-bold text-white flex items-center gap-2">
@@ -80,17 +84,24 @@ export const About: React.FC = () => {
               </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                {PROFILE_DATA.about.targetApplications.map((app, idx) => (
-                  <motion.div
-                    key={idx}
-                    whileHover={{ x: 3 }}
-                    transition={{ duration: 0.15 }}
-                    className="p-3 rounded bg-[#050505] border border-[#1f1f23] hover:border-emerald-500/40 text-xs font-mono text-slate-200 flex items-center gap-2.5 transition-colors"
-                  >
-                    <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                    <span>{app}</span>
-                  </motion.div>
-                ))}
+                {PROFILE_DATA.about.targetApplications.map((app, idx) => {
+                  const isLastOdd =
+                    PROFILE_DATA.about.targetApplications.length % 2 === 1 &&
+                    idx === PROFILE_DATA.about.targetApplications.length - 1;
+                  return (
+                    <motion.div
+                      key={idx}
+                      whileHover={{ x: 3 }}
+                      transition={{ duration: 0.15 }}
+                      className={`p-3 rounded bg-[#050505] border border-[#1f1f23] hover:border-emerald-500/40 text-xs font-mono text-slate-200 flex items-center gap-2.5 transition-colors ${
+                        isLastOdd ? 'sm:col-span-2' : ''
+                      }`}
+                    >
+                      <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                      <span>{app}</span>
+                    </motion.div>
+                  );
+                })}
               </div>
 
               <div className="pt-2 text-[11px] font-mono text-[#94a3b8] border-t border-[#1f1f23]">
@@ -109,7 +120,7 @@ export const About: React.FC = () => {
               transition={{ duration: 0.45 }}
               className="group rounded bg-[#0f0f12] border border-[#1f1f23] hover:border-emerald-500/40 overflow-hidden transition-colors"
             >
-              <div className="relative aspect-[4/3] sm:aspect-[16/11] lg:aspect-[4/3] overflow-hidden bg-[#0a0a0d]">
+              <div className="relative aspect-[16/10] overflow-hidden bg-[#0a0a0d]">
                 {portraitFailed ? (
                   <div className="w-full h-full flex flex-col items-center justify-center gap-2 bg-gradient-to-br from-[#0f0f12] to-[#050505] p-6">
                     <UserCheck className="w-9 h-9 text-emerald-400/75" />
@@ -121,6 +132,8 @@ export const About: React.FC = () => {
                   <img
                     src={PORTRAIT_IMAGE_URL}
                     alt="Annem Dinesh Kumar Reddy — Cybersecurity Engineer at Rednek"
+                    loading="lazy"
+                    decoding="async"
                     referrerPolicy="no-referrer"
                     onError={() => setPortraitFailed(true)}
                     className="w-full h-full object-cover object-[42%_38%] scale-[1.12] group-hover:scale-[1.15] contrast-[1.06] saturate-[0.88] brightness-[0.92] transition-transform duration-700 ease-out"

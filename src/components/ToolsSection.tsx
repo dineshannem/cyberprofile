@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Cpu, Shield, Search, Terminal, Zap, Server, Network, Command, FileText, Radar } from 'lucide-react';
 import { PROFILE_DATA, ToolItem } from '../data/profile';
+import { CyberWaveform } from './CyberAnimations';
 
 export const ToolsSection: React.FC = () => {
   const [activeCategory, setActiveCategory] = useState<string>('All');
@@ -39,7 +40,7 @@ export const ToolsSection: React.FC = () => {
     : tools.filter(t => t.category === activeCategory);
 
   return (
-    <section id="tools" className="py-20 bg-[#050505]/30 border-t border-[#1f1f23] relative">
+    <section id="tools" className="py-12 md:py-14 bg-[#050505]/30 border-t border-[#1f1f23] relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Section Header */}
         <motion.div
@@ -47,7 +48,7 @@ export const ToolsSection: React.FC = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.45 }}
-          className="flex flex-col md:flex-row md:items-end justify-between mb-10 pb-6 border-b border-[#1f1f23] gap-4"
+          className="flex flex-col md:flex-row md:items-end justify-between mb-6 pb-5 border-b border-[#1f1f23] gap-4"
         >
           <div>
             <div className="font-mono text-xs text-emerald-400 mb-2 flex items-center gap-2">
@@ -63,8 +64,11 @@ export const ToolsSection: React.FC = () => {
           </p>
         </motion.div>
 
+        {/* Live Encrypted Signal Oscilloscope */}
+        <CyberWaveform className="mb-5" />
+
         {/* Category Filters with Shared Animated Indicator */}
-        <div className="flex flex-wrap items-center gap-2 mb-8">
+        <div className="flex flex-wrap items-center gap-2 mb-6">
           {categories.map(cat => {
             const active = activeCategory === cat;
             return (
@@ -92,7 +96,7 @@ export const ToolsSection: React.FC = () => {
         </div>
 
         {/* Tools Cards Grid */}
-        <motion.div layout className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <motion.div layout className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           <AnimatePresence mode="popLayout">
             {filteredTools.map((tool, idx) => (
               <motion.div
@@ -103,7 +107,7 @@ export const ToolsSection: React.FC = () => {
                 exit={{ opacity: 0, scale: 0.96 }}
                 transition={{ duration: 0.3, delay: idx * 0.04 }}
                 whileHover={{ y: -4 }}
-                className="cyber-card p-5 rounded flex flex-col justify-between space-y-4 group"
+                className="cyber-card p-4 rounded flex flex-col justify-between space-y-3 group"
               >
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-3">

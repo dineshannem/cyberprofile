@@ -7,7 +7,7 @@ export const AssessmentExperience: React.FC = () => {
   const experiences = PROFILE_DATA.assessmentExperiences as AssessmentExp[];
 
   return (
-    <section id="assessments" className="py-20 bg-[#050505]/30 border-t border-[#1f1f23] relative overflow-hidden">
+    <section id="assessments" className="py-12 md:py-14 bg-[#050505]/30 border-t border-[#1f1f23] relative overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Section Header */}
         <motion.div
@@ -15,7 +15,7 @@ export const AssessmentExperience: React.FC = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.45 }}
-          className="flex flex-col md:flex-row md:items-end justify-between mb-10 pb-6 border-b border-[#1f1f23]"
+          className="flex flex-col md:flex-row md:items-end justify-between mb-7 pb-5 border-b border-[#1f1f23]"
         >
           <div>
             <div className="font-mono text-xs text-emerald-400 tracking-widest uppercase mb-2 flex items-center gap-2">

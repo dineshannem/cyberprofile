@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Terminal, CheckCircle2, ChevronDown, ChevronUp, ShieldCheck } from 'lucide-react';
 import { PROFILE_DATA, CertificationItem } from '../data/profile';
+import { CyberFingerprintScanner } from './CyberAnimations';
 
 const TRACK_FILTERS = ['All Tracks', 'Web & Logic', 'API Security', 'Edge & Origin', 'Linux & SOC'] as const;
 
@@ -16,15 +17,15 @@ export const Certifications: React.FC = () => {
       : tracks.filter(t => t.trackCategory === activeTrack);
 
   return (
-    <section id="certifications" className="py-20 bg-[#050505]/30 border-t border-[#1f1f23] relative">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-8">
+    <section id="certifications" className="py-12 md:py-14 bg-[#050505]/30 border-t border-[#1f1f23] relative">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-6">
         {/* Section Header */}
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.45 }}
-          className="flex flex-col md:flex-row md:items-end justify-between pb-6 border-b border-[#1f1f23] gap-4"
+          className="flex flex-col md:flex-row md:items-end justify-between pb-5 border-b border-[#1f1f23] gap-4"
         >
           <div>
             <div className="font-mono text-xs text-emerald-400 tracking-widest uppercase mb-2 flex items-center gap-2">
@@ -35,9 +36,12 @@ export const Certifications: React.FC = () => {
               Hands-On Lab Training & Portals
             </h2>
           </div>
-          <p className="text-xs font-mono text-[#94a3b8] max-w-md">
-            Practical offensive & defensive skills built through extensive hands-on labs across multiple security portals (no formal certifications claimed).
-          </p>
+          <div className="flex items-center gap-4">
+            <p className="text-xs font-mono text-[#94a3b8] max-w-md">
+              Practical offensive & defensive skills built through extensive hands-on labs across multiple security portals (no formal certifications claimed).
+            </p>
+            <CyberFingerprintScanner className="hidden md:block w-16 h-16" />
+          </div>
         </motion.div>
 
         {/* Honest Transparency Banner + Interactive Track Filter */}

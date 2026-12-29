@@ -2,12 +2,13 @@ import React from 'react';
 import { motion } from 'motion/react';
 import { Cpu, Github, CheckCircle2 } from 'lucide-react';
 import { PROFILE_DATA, ProjectItem } from '../data/profile';
+import { CyberCircuitTraces } from './CyberAnimations';
 
 export const Projects: React.FC = () => {
   const projects = PROFILE_DATA.projects as ProjectItem[];
 
   return (
-    <section id="projects" className="py-20 bg-[#050505]/30 border-t border-[#1f1f23] relative">
+    <section id="projects" className="py-12 md:py-14 bg-[#050505]/30 border-t border-[#1f1f23] relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Section Header */}
         <motion.div
@@ -15,7 +16,7 @@ export const Projects: React.FC = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.45 }}
-          className="flex flex-col md:flex-row md:items-end justify-between mb-10 pb-6 border-b border-[#1f1f23] gap-4"
+          className="flex flex-col md:flex-row md:items-end justify-between mb-6 pb-5 border-b border-[#1f1f23] gap-4"
         >
           <div>
             <div className="font-mono text-xs text-emerald-400 mb-2 flex items-center gap-2">
@@ -30,6 +31,9 @@ export const Projects: React.FC = () => {
             Cloudflare origin recon & 403 bypass scripts, Postman e-commerce audit collections, and SOC log parsers.
           </p>
         </motion.div>
+
+        {/* Animated PCB Circuit Energy Pathways */}
+        <CyberCircuitTraces className="mb-6" />
 
         {/* Projects Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

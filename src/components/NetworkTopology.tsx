@@ -13,6 +13,7 @@ import {
   Play,
   Pause
 } from 'lucide-react';
+import { CyberRadarVisual } from './CyberRadarVisual';
 
 interface AttackScenario {
   id: 'normal' | 'header-spoof' | 'price-tamper' | 'origin-probe';
@@ -127,7 +128,11 @@ export const NetworkTopology: React.FC = () => {
   const currentNode = nodes[selectedNode];
 
   return (
-    <section id="topology" className="py-20 bg-[#050505]/30 border-t border-[#1f1f23] relative">
+    <section id="topology" className="py-12 md:py-14 bg-[#050505]/30 border-t border-[#1f1f23] relative overflow-hidden">
+      <CyberRadarVisual
+        size={340}
+        className="hidden lg:flex absolute -top-16 -right-16 opacity-20 z-0"
+      />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Section Header */}
         <motion.div
@@ -135,7 +140,7 @@ export const NetworkTopology: React.FC = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.45 }}
-          className="flex flex-col md:flex-row md:items-end justify-between mb-8 pb-6 border-b border-[#1f1f23] gap-4"
+          className="flex flex-col md:flex-row md:items-end justify-between mb-6 pb-5 border-b border-[#1f1f23] gap-4"
         >
           <div>
             <div className="font-mono text-xs text-emerald-400 mb-2 flex items-center gap-2">
@@ -152,7 +157,7 @@ export const NetworkTopology: React.FC = () => {
         </motion.div>
 
         {/* Interactive Traffic / Attack Simulation Bar */}
-        <div className="mb-8 p-4 rounded bg-[#0f0f12] border border-[#1f1f23] flex flex-col lg:flex-row lg:items-center justify-between gap-4 font-mono text-xs">
+        <div className="mb-6 p-4 rounded bg-[#0f0f12] border border-[#1f1f23] flex flex-col lg:flex-row lg:items-center justify-between gap-4 font-mono text-xs">
           <div className="flex flex-wrap items-center gap-2">
             {SCENARIOS.map(sc => {
               const active = sc.id === activeScenarioId;
@@ -192,7 +197,7 @@ export const NetworkTopology: React.FC = () => {
         </div>
 
         {/* Nodes Pipeline Bar with Live Animated Packet Hop */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-5 gap-3 mb-8">
+        <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-5 gap-3 mb-6">
           {nodes.map(node => {
             const isSelected = selectedNode === node.id;
             const hasLivePacket = packetIndex === node.id;
