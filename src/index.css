@@ -405,6 +405,137 @@ main > section {
   animation: cursor-bar-blink 0.95s ease-in-out infinite;
 }
 
+/* Distinct section highlight animations: About, Findings, Tools (transform/opacity only) */
+@keyframes highlight-bio-sweep {
+  0% { transform: translateX(-120%); opacity: 0; }
+  18% { opacity: 0.95; }
+  82% { opacity: 0.9; }
+  100% { transform: translateX(220%); opacity: 0; }
+}
+
+@keyframes highlight-bio-portrait-scan {
+  0%, 100% { transform: translateY(-10%); opacity: 0; }
+  15%, 85% { opacity: 0.65; }
+  50% { transform: translateY(1050%); opacity: 0.85; }
+}
+
+@keyframes highlight-alert-pulse {
+  0%, 100% { opacity: 0.45; transform: scaleX(0.92); }
+  50% { opacity: 1; transform: scaleX(1.04); }
+}
+
+@keyframes highlight-alert-sweep {
+  0% { transform: translateX(120%); opacity: 0; }
+  20% { opacity: 0.95; }
+  80% { opacity: 0.85; }
+  100% { transform: translateX(-220%); opacity: 0; }
+}
+
+@keyframes highlight-alert-beacon {
+  0%, 100% { transform: scale(1); opacity: 0.7; }
+  50% { transform: scale(1.9); opacity: 0; }
+}
+
+@keyframes highlight-tool-packet-r {
+  0% { transform: translateX(-110%); opacity: 0; }
+  16% { opacity: 1; }
+  84% { opacity: 1; }
+  100% { transform: translateX(240%); opacity: 0; }
+}
+
+@keyframes highlight-tool-packet-l {
+  0% { transform: translateX(240%); opacity: 0; }
+  16% { opacity: 0.9; }
+  84% { opacity: 0.9; }
+  100% { transform: translateX(-110%); opacity: 0; }
+}
+
+@keyframes highlight-tool-glow {
+  0%, 100% { opacity: 0.22; transform: scaleY(0.9); }
+  50% { opacity: 0.55; transform: scaleY(1.1); }
+}
+
+.section-highlight-rail {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 20;
+}
+
+.section-highlight-aura {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 150px;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.35;
+  transition: opacity 0.45s ease;
+}
+
+[data-highlighted="true"] .section-highlight-aura {
+  opacity: 0.95;
+}
+
+/* ABOUT: Emerald biometric identity sweep + portrait scan */
+.about-highlight-beam {
+  animation: highlight-bio-sweep 4.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+[data-highlighted="true"] .about-highlight-beam {
+  animation-duration: 2.5s;
+}
+
+.about-portrait-scan {
+  animation: highlight-bio-portrait-scan 3.8s ease-in-out infinite;
+}
+
+/* FINDINGS: Amber/rose threat alert reverse sweep + beacon ping */
+.findings-highlight-beam {
+  animation: highlight-alert-sweep 3.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+[data-highlighted="true"] .findings-highlight-beam {
+  animation-duration: 2.2s;
+}
+
+.findings-header-glow {
+  animation: highlight-alert-pulse 3.4s ease-in-out infinite;
+  transform-origin: center;
+}
+
+.findings-beacon-ring {
+  animation: highlight-alert-beacon 1.6s ease-out infinite;
+}
+
+/* TOOLS: Cyan/emerald dual opposing telemetry packets + oscilloscope glow */
+.tools-highlight-packet-r {
+  animation: highlight-tool-packet-r 3.4s linear infinite;
+}
+
+.tools-highlight-packet-l {
+  animation: highlight-tool-packet-l 3.9s linear infinite;
+  animation-delay: -1.4s;
+}
+
+[data-highlighted="true"] .tools-highlight-packet-r {
+  animation-duration: 2.1s;
+}
+
+[data-highlighted="true"] .tools-highlight-packet-l {
+  animation-duration: 2.4s;
+}
+
+.tools-header-aura {
+  animation: highlight-tool-glow 3.6s ease-in-out infinite;
+  transform-origin: top center;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

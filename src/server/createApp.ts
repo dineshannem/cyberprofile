@@ -13,59 +13,6 @@ interface ContactSubmission {
 }
 
 const contactInbox: ContactSubmission[] = [];
-const rateLimitStore = new Map<string, number[]>();
-
-function normalizeIp(rawIp: string | undefined | null): string {
-  if (!rawIp) return '127.0.0.1';
-  let cleaned = rawIp.split(',')[0].trim();
-  if (cleaned.startsWith('::ffff:')) {
-    cleaned = cleaned.slice(7);
-  }
-  if (cleaned === '::1') {
-    return '127.0.0.1';
-  }
-  if (/^\d{1,3}(\.\d{1,3}){3}:\d+$/.test(cleaned)) {
-    cleaned = cleaned.split(':')[0];
-  }
-  return cleaned;
-}
-
-function getClientIp(req: Request): string {
-  const nfClientIp = typeof req.headers['x-nf-client-connection-ip'] === 'string' ? req.headers['x-nf-client-connection-ip'] : '';
-  const cfConnectingIp = typeof req.headers['cf-connecting-ip'] === 'string' ? req.headers['cf-connecting-ip'] : '';
-  const forwardedHeader = typeof req.headers['x-forwarded-for'] === 'string' ? req.headers['x-forwarded-for'] : '';
-  const realIpHeader = typeof req.headers['x-real-ip'] === 'string' ? req.headers['x-real-ip'] : '';
-  const rawCandidate = nfClientIp || cfConnectingIp || forwardedHeader || realIpHeader || req.ip || req.socket?.remoteAddress;
-  return normalizeIp(rawCandidate);
-}
-
-function createRateLimiter(bucket: string, maxRequests: number, windowMs: number) {
-  return (req: Request, res: Response, next: NextFunction) => {
-    const ip = getClientIp(req);
-    const key = `${bucket}:${ip}`;
-    const now = Date.now();
-    const cutoff = now - windowMs;
-    const recent = (rateLimitStore.get(key) || []).filter(ts => ts > cutoff);
-
-    if (recent.length >= maxRequests) {
-      const oldest = recent[0] || now;
-      const retryAfterSec = Math.max(1, Math.ceil((oldest + windowMs - now) / 1000));
-      res.setHeader('Retry-After', String(retryAfterSec));
-      res.setHeader('X-RateLimit-Limit', String(maxRequests));
-      res.setHeader('X-RateLimit-Remaining', '0');
-      res.status(429).json({
-        error: `Rate limit exceeded for this endpoint. Try again in ${retryAfterSec}s.`
-      });
-      return;
-    }
-
-    recent.push(now);
-    rateLimitStore.set(key, recent);
-    res.setHeader('X-RateLimit-Limit', String(maxRequests));
-    res.setHeader('X-RateLimit-Remaining', String(Math.max(0, maxRequests - recent.length)));
-    next();
-  };
-}
 
 
 function sanitizeHeaderText(val: string, maxLen = 200): string {
@@ -213,10 +160,8 @@ export function createApiApp() {
     next();
   });
 
-  const contactLimiter = createRateLimiter('contact', 8, 15 * 60 * 1000);
-
-  // Contact Inquiry Endpoint with Rate Limiting & Honeypot Anti-Spam Protection
-  app.post('/api/contact', contactLimiter, (req: Request, res: Response) => {
+  // Contact Inquiry Endpoint (Unlimited requests; honeypot & validation preserved)
+  app.post('/api/contact', (req: Request, res: Response) => {
     const honeypot = typeof req.body?.website === 'string' ? req.body.website.trim() : '';
     if (honeypot.length > 0) {
       res.status(400).json({ error: 'Submission rejected by spam protection.' });
@@ -281,6 +226,21 @@ export function createApiApp() {
     } catch {
       res.status(500).json({ error: 'Unable to generate PDF resume.' });
     }
+  });
+
+  // Health endpoint
+  app.get('/api/health', (_req: Request, res: Response) => {
+    res.json({ ok: true });
+  });
+
+  // Explicit 405 for non-POST requests on /api/contact and JSON 404 for unknown /api/* routes
+  app.all('/api/contact', (_req: Request, res: Response) => {
+    res.setHeader('Allow', 'POST, OPTIONS');
+    res.status(405).json({ error: 'Method not allowed. Use POST.' });
+  });
+
+  app.all('/api/*', (_req: Request, res: Response) => {
+    res.status(404).json({ error: 'API endpoint not found.' });
   });
 
   return app;

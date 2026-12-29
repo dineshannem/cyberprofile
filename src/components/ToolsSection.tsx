@@ -4,7 +4,11 @@ import { Cpu, Shield, Search, Terminal, Zap, Server, Network, Command, FileText,
 import { PROFILE_DATA, ToolItem } from '../data/profile';
 import { CyberWaveform } from './CyberAnimations';
 
-export const ToolsSection: React.FC = () => {
+interface ToolsSectionProps {
+  isHighlighted?: boolean;
+}
+
+export const ToolsSection: React.FC<ToolsSectionProps> = ({ isHighlighted = false }) => {
   const [activeCategory, setActiveCategory] = useState<string>('All');
 
   const tools = PROFILE_DATA.tools as ToolItem[];
@@ -40,7 +44,20 @@ export const ToolsSection: React.FC = () => {
     : tools.filter(t => t.category === activeCategory);
 
   return (
-    <section id="tools" className="py-12 md:py-14 bg-[#050505]/30 border-t border-[#1f1f23] relative">
+    <section
+      id="tools"
+      data-highlighted={isHighlighted ? 'true' : 'false'}
+      className="py-12 md:py-14 bg-[#050505]/30 border-t border-[#1f1f23] relative overflow-hidden"
+    >
+      {/* Distinct Tools highlight: Dual opposing cyan/emerald telemetry packets & oscilloscope aura */}
+      <div className="section-highlight-rail" aria-hidden="true">
+        <div className="tools-highlight-packet-r absolute top-0 left-0 h-full w-1/4 bg-gradient-to-r from-transparent via-cyan-400 to-transparent" />
+        <div className="tools-highlight-packet-l absolute top-0 left-0 h-full w-1/4 bg-gradient-to-r from-transparent via-emerald-400 to-transparent" />
+      </div>
+      <div
+        aria-hidden="true"
+        className="section-highlight-aura tools-header-aura bg-gradient-to-b from-cyan-500/[0.12] via-emerald-500/[0.03] to-transparent"
+      />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Section Header */}
         <motion.div
@@ -51,8 +68,8 @@ export const ToolsSection: React.FC = () => {
           className="flex flex-col md:flex-row md:items-end justify-between mb-6 pb-5 border-b border-[#1f1f23] gap-4"
         >
           <div>
-            <div className="font-mono text-xs text-emerald-400 mb-2 flex items-center gap-2">
-              <Cpu className="w-4 h-4" />
+            <div className="font-mono text-xs text-cyan-300 mb-2 flex items-center gap-2">
+              <Cpu className="w-4 h-4 text-cyan-400 animate-radar-spin" />
               <span>Offensive & Defensive Toolset</span>
             </div>
             <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
@@ -102,10 +119,10 @@ export const ToolsSection: React.FC = () => {
               <motion.div
                 layout
                 key={tool.id}
-                initial={{ opacity: 0, y: 14 }}
+                initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.96 }}
-                transition={{ duration: 0.3, delay: idx * 0.04 }}
+                exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.14 } }}
+                transition={{ duration: 0.24, delay: Math.min(idx * 0.02, 0.18) }}
                 whileHover={{ y: -4 }}
                 className="cyber-card p-4 rounded flex flex-col justify-between space-y-3 group"
               >

@@ -197,8 +197,17 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({ isOpen, onClose }) => 
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-      <div className="bg-[#0f0f12] border border-[#1f1f23] rounded max-w-2xl w-full p-6 sm:p-8 space-y-6 shadow-2xl relative font-mono">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Resume Overview"
+      onClick={onClose}
+      className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4"
+    >
+      <div
+        onClick={e => e.stopPropagation()}
+        className="bg-[#0f0f12] border border-[#1f1f23] rounded max-w-2xl w-full p-6 sm:p-8 space-y-6 shadow-2xl relative font-mono"
+      >
         {/* Header */}
         <div className="flex items-start justify-between border-b border-[#1f1f23] pb-4">
           <div className="flex items-center gap-3">

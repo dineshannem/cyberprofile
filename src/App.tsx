@@ -25,11 +25,13 @@ import { ResumeModal } from './components/ResumeModal';
 import { AutoRefreshWidget } from './components/AutoRefreshWidget';
 import {
   SECTION_IDS,
-  SECTION_TITLES,
   SectionId,
   getSectionPath,
   resolveSectionFromLocation
 } from './utils/routes';
+
+const CONSTANT_TAB_TITLE =
+  'Annem Dinesh Kumar Reddy | Cybersecurity Engineer @ Rednek — VAPT & API Pentesting';
 
 export default function App() {
   const [resumeModalOpen, setResumeModalOpen] = useState(false);
@@ -68,7 +70,9 @@ export default function App() {
         window.history.replaceState({ sectionId }, '', nextUrl);
       }
     }
-    document.title = SECTION_TITLES[sectionId];
+    if (document.title !== CONSTANT_TAB_TITLE) {
+      document.title = CONSTANT_TAB_TITLE;
+    }
   }, []);
 
   const scrollEndCleanupRef = useRef<(() => void) | null>(null);
@@ -178,7 +182,9 @@ export default function App() {
     const onPopState = () => {
       const next = resolveSectionFromLocation(window.location.pathname, window.location.hash);
       setActiveSection(next.sectionId);
-      document.title = SECTION_TITLES[next.sectionId];
+      if (document.title !== CONSTANT_TAB_TITLE) {
+        document.title = CONSTANT_TAB_TITLE;
+      }
       scrollToSection(next.sectionId, 'smooth');
     };
 
@@ -320,10 +326,10 @@ export default function App() {
             onUnlockQuest={handleUnlockQuest}
           />
           <ExperienceCounter />
-          <About />
+          <About isHighlighted={activeSection === 'about'} />
           <LabGallery />
-          <VulnerabilityShowcase />
-          <ToolsSection />
+          <VulnerabilityShowcase isHighlighted={activeSection === 'findings'} />
+          <ToolsSection isHighlighted={activeSection === 'tools'} />
           <AssessmentExperience />
           <SecuritySkills />
           <MethodologyPipeline />

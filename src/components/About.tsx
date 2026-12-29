@@ -6,11 +6,27 @@ import { CyberLockPulse } from './CyberAnimations';
 
 const PORTRAIT_IMAGE_URL = '/assets/aistudio/Picsart_23-10-05_17-56-06-320_d7239b91.jpg';
 
-export const About: React.FC = () => {
+interface AboutProps {
+  isHighlighted?: boolean;
+}
+
+export const About: React.FC<AboutProps> = ({ isHighlighted = false }) => {
   const [portraitFailed, setPortraitFailed] = useState(false);
 
   return (
-    <section id="about" className="py-12 md:py-14 relative bg-[#050505]/30 border-t border-[#1f1f23]">
+    <section
+      id="about"
+      data-highlighted={isHighlighted ? 'true' : 'false'}
+      className="py-12 md:py-14 relative bg-[#050505]/30 border-t border-[#1f1f23] overflow-hidden"
+    >
+      {/* Distinct About highlight: Emerald biometric laser sweep & top aura */}
+      <div className="section-highlight-rail" aria-hidden="true">
+        <div className="about-highlight-beam h-full w-1/3 bg-gradient-to-r from-transparent via-emerald-400 to-cyan-300/0" />
+      </div>
+      <div
+        aria-hidden="true"
+        className="section-highlight-aura bg-gradient-to-b from-emerald-500/[0.11] via-emerald-500/[0.03] to-transparent"
+      />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Section Header */}
         <motion.div
@@ -147,6 +163,11 @@ export const About: React.FC = () => {
                 <div
                   aria-hidden="true"
                   className="absolute inset-0 bg-gradient-to-r from-[#050505]/45 via-transparent to-[#050505]/55"
+                />
+                {/* Biometric vertical scan highlight */}
+                <div
+                  aria-hidden="true"
+                  className="about-portrait-scan pointer-events-none absolute inset-x-0 top-0 h-6 bg-gradient-to-b from-transparent via-emerald-400/25 to-emerald-300/60 border-b border-emerald-300/60"
                 />
 
                 <div className="absolute inset-x-0 bottom-0 p-4 flex items-end justify-between gap-2">
