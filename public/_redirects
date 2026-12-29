@@ -1,0 +1,7 @@
+/.git/* /404.html 404!
+/.gitignore /404.html 404!
+/.env /404.html 404!
+/.env.* /404.html 404!
+/server.ts /404.html 404!
+/scripts/* /404.html 404!
+/* /index.html 200

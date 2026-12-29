@@ -65,10 +65,14 @@ export default function App() {
     const nextUrl = `${targetPath}${window.location.search}`;
     const currentUrl = `${window.location.pathname}${window.location.search}`;
     if (currentUrl !== nextUrl || window.location.hash) {
-      if (mode === 'push') {
-        window.history.pushState({ sectionId }, '', nextUrl);
-      } else {
-        window.history.replaceState({ sectionId }, '', nextUrl);
+      try {
+        if (mode === 'push') {
+          window.history.pushState({ sectionId }, '', nextUrl);
+        } else {
+          window.history.replaceState({ sectionId }, '', nextUrl);
+        }
+      } catch {
+        // Ignore History API restrictions in sandboxed environments
       }
     }
     if (document.title !== CONSTANT_TAB_TITLE) {
