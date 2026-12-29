@@ -1,70 +1,47 @@
 import React, { useState, useEffect } from 'react';
 import { Menu, X, Download } from 'lucide-react';
+import { SectionId, getSectionPath } from '../utils/routes';
 
 interface NavbarProps {
+  activeSection: SectionId;
+  onNavigate: (sectionId: SectionId) => void;
   onOpenResumeModal: () => void;
 }
 
-const NAV_LINKS = [
-  { name: 'About', href: '#about' },
-  { name: 'Findings', href: '#findings' },
-  { name: 'Skills', href: '#skills' },
-  { name: 'Terminal', href: '#linux' },
-  { name: 'Contact', href: '#contact' }
+const NAV_LINKS: Array<{ name: string; sectionId: SectionId }> = [
+  { name: 'About', sectionId: 'about' },
+  { name: 'Findings', sectionId: 'findings' },
+  { name: 'Skills', sectionId: 'skills' },
+  { name: 'Terminal', sectionId: 'linux' },
+  { name: 'Contact', sectionId: 'contact' }
 ];
 
-export const Navbar: React.FC<NavbarProps> = ({ onOpenResumeModal }) => {
+export const Navbar: React.FC<NavbarProps> = ({
+  activeSection,
+  onNavigate,
+  onOpenResumeModal
+}) => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState('hero');
 
   useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 20);
-      const sections = [
-        'hero',
-        'experience',
-        'about',
-        'gallery',
-        'findings',
-        'tools',
-        'assessments',
-        'skills',
-        'methodology',
-        'linux',
-        'topology',
-        'projects',
-        'certifications',
-        'education',
-        'contact'
-      ];
-      const scrollPos = window.scrollY + 130;
-
-      for (let i = sections.length - 1; i >= 0; i--) {
-        const elem = document.getElementById(sections[i]);
-        if (elem && elem.offsetTop <= scrollPos) {
-          setActiveSection(sections[i]);
-          break;
-        }
-      }
     };
-
+    handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const navigateToSection = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
-    const id = href.replace('#', '');
-    if (!id) return;
+  const handleLinkClick = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    sectionId: SectionId
+  ) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+      return;
+    }
     e.preventDefault();
-    if (id === 'hero') {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    } else {
-      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-    if (window.location.hash) {
-      window.history.replaceState(null, '', window.location.pathname + window.location.search);
-    }
+    onNavigate(sectionId);
     setMobileMenuOpen(false);
   };
 
@@ -78,8 +55,8 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenResumeModal }) => {
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-8">
         <a
-          href="#hero"
-          onClick={e => navigateToSection(e, '#hero')}
+          href={getSectionPath('hero')}
+          onClick={e => handleLinkClick(e, 'hero')}
           className="font-display font-bold text-lg tracking-tight text-white whitespace-nowrap shrink-0 hover:text-emerald-400 transition-colors"
         >
           Dinesh Annem
@@ -87,12 +64,12 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenResumeModal }) => {
 
         <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-[#94a3b8]">
           {NAV_LINKS.map(link => {
-            const isActive = activeSection === link.href.substring(1);
+            const isActive = activeSection === link.sectionId;
             return (
               <a
                 key={link.name}
-                href={link.href}
-                onClick={e => navigateToSection(e, link.href)}
+                href={getSectionPath(link.sectionId)}
+                onClick={e => handleLinkClick(e, link.sectionId)}
                 className={`group relative whitespace-nowrap shrink-0 pb-1.5 transition-colors duration-150 ${
                   isActive ? 'text-white' : 'hover:text-white'
                 }`}
@@ -133,16 +110,23 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenResumeModal }) => {
       {mobileMenuOpen && (
         <div className="md:hidden bg-[#0f0f12]/98 border-b border-[#1f1f23] backdrop-blur-xl px-4 py-4 space-y-3">
           <div className="grid grid-cols-2 gap-2">
-            {NAV_LINKS.map(link => (
-              <a
-                key={link.name}
-                href={link.href}
-                onClick={e => navigateToSection(e, link.href)}
-                className="px-3 py-2.5 rounded-lg bg-[#050505] border border-[#1f1f23] text-xs font-medium text-slate-300 hover:text-emerald-400 transition-colors"
-              >
-                {link.name}
-              </a>
-            ))}
+            {NAV_LINKS.map(link => {
+              const isActive = activeSection === link.sectionId;
+              return (
+                <a
+                  key={link.name}
+                  href={getSectionPath(link.sectionId)}
+                  onClick={e => handleLinkClick(e, link.sectionId)}
+                  className={`px-3 py-2.5 rounded-lg bg-[#050505] border text-xs font-medium transition-colors ${
+                    isActive
+                      ? 'border-emerald-500/50 text-emerald-400'
+                      : 'border-[#1f1f23] text-slate-300 hover:text-emerald-400'
+                  }`}
+                >
+                  {link.name}
+                </a>
+              );
+            })}
           </div>
           <button
             type="button"

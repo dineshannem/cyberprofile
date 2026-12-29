@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { MotionConfig } from 'motion/react';
 import { CyberBackground } from './components/CyberBackground';
 import { CustomCursor } from './components/CustomCursor';
@@ -21,29 +21,23 @@ import { Education } from './components/Education';
 import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
 import { ResumeModal } from './components/ResumeModal';
-
-const SECTION_IDS = [
-  'hero',
-  'experience',
-  'about',
-  'gallery',
-  'findings',
-  'tools',
-  'assessments',
-  'skills',
-  'methodology',
-  'linux',
-  'topology',
-  'projects',
-  'certifications',
-  'education',
-  'contact'
-] as const;
+import {
+  SECTION_IDS,
+  SECTION_TITLES,
+  SectionId,
+  getSectionPath,
+  resolveSectionFromLocation
+} from './utils/routes';
 
 export default function App() {
   const [resumeModalOpen, setResumeModalOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState<string>('hero');
+  const [activeSection, setActiveSection] = useState<SectionId>(() => {
+    if (typeof window === 'undefined') return 'hero';
+    return resolveSectionFromLocation(window.location.pathname, window.location.hash).sectionId;
+  });
   const [unlockedQuests, setUnlockedQuests] = useState<string[]>([]);
+  const isProgrammaticScrollRef = useRef(false);
+  const scrollLockTimerRef = useRef<number | null>(null);
 
   const handleUnlockQuest = useCallback((cmd: string) => {
     setUnlockedQuests(prev => (prev.includes(cmd) ? prev : [...prev, cmd]));
@@ -53,32 +47,140 @@ export default function App() {
     setUnlockedQuests([]);
   }, []);
 
+  const updateBrowserUrl = useCallback((sectionId: SectionId, mode: 'push' | 'replace') => {
+    const targetPath = getSectionPath(sectionId);
+    const nextUrl = `${targetPath}${window.location.search}`;
+    const currentUrl = `${window.location.pathname}${window.location.search}`;
+    if (currentUrl !== nextUrl || window.location.hash) {
+      if (mode === 'push') {
+        window.history.pushState({ sectionId }, '', nextUrl);
+      } else {
+        window.history.replaceState({ sectionId }, '', nextUrl);
+      }
+    }
+    document.title = SECTION_TITLES[sectionId];
+  }, []);
+
+  const scrollEndCleanupRef = useRef<(() => void) | null>(null);
+
+  const scrollToSection = useCallback((sectionId: SectionId, behavior: ScrollBehavior = 'smooth') => {
+    isProgrammaticScrollRef.current = true;
+    if (scrollLockTimerRef.current !== null) {
+      window.clearTimeout(scrollLockTimerRef.current);
+      scrollLockTimerRef.current = null;
+    }
+    if (scrollEndCleanupRef.current) {
+      scrollEndCleanupRef.current();
+      scrollEndCleanupRef.current = null;
+    }
+
+    const releaseLock = () => {
+      if (scrollLockTimerRef.current !== null) {
+        window.clearTimeout(scrollLockTimerRef.current);
+        scrollLockTimerRef.current = null;
+      }
+      if (scrollEndCleanupRef.current) {
+        scrollEndCleanupRef.current();
+        scrollEndCleanupRef.current = null;
+      }
+      isProgrammaticScrollRef.current = false;
+    };
+
+    if (behavior === 'smooth') {
+      const onScrollEnd = () => releaseLock();
+      window.addEventListener('scrollend', onScrollEnd, { once: true });
+      scrollEndCleanupRef.current = () => {
+        window.removeEventListener('scrollend', onScrollEnd);
+      };
+    }
+
+    if (sectionId === 'hero') {
+      window.scrollTo({ top: 0, left: 0, behavior });
+      if (behavior !== 'smooth') {
+        document.documentElement.scrollTop = 0;
+      }
+    } else {
+      const targetEl = document.getElementById(sectionId);
+      if (targetEl) {
+        targetEl.scrollIntoView({ behavior, block: 'start' });
+      }
+    }
+
+    scrollLockTimerRef.current = window.setTimeout(
+      releaseLock,
+      behavior === 'smooth' ? 1400 : 120
+    );
+  }, []);
+
+  const handleNavigate = useCallback(
+    (sectionId: SectionId) => {
+      setActiveSection(sectionId);
+      updateBrowserUrl(sectionId, 'push');
+      scrollToSection(sectionId, 'smooth');
+    },
+    [scrollToSection, updateBrowserUrl]
+  );
+
+  // Sync initial route & scroll position (root '/' always opens cleanly at the top)
   useEffect(() => {
     if ('scrollRestoration' in window.history) {
       window.history.scrollRestoration = 'manual';
     }
-    const scrollToTop = () => {
-      window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
-      document.documentElement.scrollTop = 0;
-      setActiveSection('hero');
+
+    const initial = resolveSectionFromLocation(window.location.pathname, window.location.hash);
+    setActiveSection(initial.sectionId);
+    updateBrowserUrl(initial.sectionId, 'replace');
+
+    const applyInitialScroll = () => {
+      scrollToSection(initial.sectionId, 'instant');
     };
-    scrollToTop();
-    const rafId = window.requestAnimationFrame(scrollToTop);
+
+    applyInitialScroll();
+    const rafId = window.requestAnimationFrame(applyInitialScroll);
+
+    const onPopState = () => {
+      const next = resolveSectionFromLocation(window.location.pathname, window.location.hash);
+      setActiveSection(next.sectionId);
+      document.title = SECTION_TITLES[next.sectionId];
+      scrollToSection(next.sectionId, 'smooth');
+    };
+
     const onPageShow = (event: PageTransitionEvent) => {
-      if (event.persisted) scrollToTop();
+      if (event.persisted) {
+        const current = resolveSectionFromLocation(window.location.pathname, window.location.hash);
+        setActiveSection(current.sectionId);
+        scrollToSection(current.sectionId, 'instant');
+      }
     };
+
+    window.addEventListener('popstate', onPopState);
     window.addEventListener('pageshow', onPageShow);
     return () => {
       window.cancelAnimationFrame(rafId);
+      if (scrollLockTimerRef.current !== null) {
+        window.clearTimeout(scrollLockTimerRef.current);
+      }
+      if (scrollEndCleanupRef.current) {
+        scrollEndCleanupRef.current();
+      }
+      window.removeEventListener('popstate', onPopState);
       window.removeEventListener('pageshow', onPageShow);
     };
-  }, []);
+  }, [scrollToSection, updateBrowserUrl]);
 
+  // Keep activeSection and URL path extension synced as the user scrolls
   useEffect(() => {
     const visibleRatios = new Map<string, number>();
 
     const pickActiveSection = () => {
-      let bestId = '';
+      if (isProgrammaticScrollRef.current) return;
+
+      if (window.scrollY < 100) {
+        setActiveSection('hero');
+        return;
+      }
+
+      let bestId: SectionId | '' = '';
       let bestRatio = 0;
       for (const id of SECTION_IDS) {
         const ratio = visibleRatios.get(id) ?? 0;
@@ -121,8 +223,11 @@ export default function App() {
     }
 
     const onScroll = () => {
+      if (isProgrammaticScrollRef.current) return;
       if (window.scrollY < 100) {
         setActiveSection('hero');
+      } else {
+        pickActiveSection();
       }
     };
 
@@ -133,6 +238,12 @@ export default function App() {
     };
   }, []);
 
+  // Update the URL pathname with replaceState whenever activeSection changes during natural scrolling
+  useEffect(() => {
+    if (isProgrammaticScrollRef.current) return;
+    updateBrowserUrl(activeSection, 'replace');
+  }, [activeSection, updateBrowserUrl]);
+
   return (
     <MotionConfig reducedMotion="user">
       <div className="relative min-h-screen bg-[#050505] text-slate-200 overflow-x-hidden">
@@ -140,11 +251,16 @@ export default function App() {
         <CustomCursor />
         <ScrollProgressBar />
 
-        <Navbar onOpenResumeModal={() => setResumeModalOpen(true)} />
+        <Navbar
+          activeSection={activeSection}
+          onNavigate={handleNavigate}
+          onOpenResumeModal={() => setResumeModalOpen(true)}
+        />
 
         <main className="relative z-10">
           <Hero
             onOpenResumeModal={() => setResumeModalOpen(true)}
+            onNavigate={handleNavigate}
             unlockedQuests={unlockedQuests}
             onUnlockQuest={handleUnlockQuest}
           />
@@ -168,7 +284,10 @@ export default function App() {
           <ContactSection onOpenResumeModal={() => setResumeModalOpen(true)} />
         </main>
 
-        <Footer onOpenResumeModal={() => setResumeModalOpen(true)} />
+        <Footer
+          onOpenResumeModal={() => setResumeModalOpen(true)}
+          onNavigate={handleNavigate}
+        />
 
         <ResumeModal
           isOpen={resumeModalOpen}

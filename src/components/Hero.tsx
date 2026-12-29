@@ -18,11 +18,13 @@ import {
 import { PROFILE_DATA } from '../data/profile';
 import { calculateCybersecurityExperience } from '../utils/experience';
 import { FUNNY_QUESTS, BONUS_FUNNY_COMMANDS } from '../data/funnyQuests';
+import { SectionId } from '../utils/routes';
 
 const USER_PORTRAIT_URL = '/assets/aistudio/Picsart_23-10-05_17-56-06-320_d7239b91.jpg';
 
 interface HeroProps {
   onOpenResumeModal: () => void;
+  onNavigate?: (sectionId: SectionId) => void;
   unlockedQuests?: string[];
   onUnlockQuest?: (cmd: string) => void;
 }
@@ -65,6 +67,7 @@ interface MiniShellEntry {
 
 export const Hero: React.FC<HeroProps> = ({
   onOpenResumeModal,
+  onNavigate,
   unlockedQuests = [],
   onUnlockQuest
 }) => {
@@ -266,7 +269,12 @@ export const Hero: React.FC<HeroProps> = ({
               <motion.a
                 whileHover={{ y: -2 }}
                 whileTap={{ scale: 0.98 }}
-                href="#findings"
+                href="/findings"
+                onClick={e => {
+                  if (!onNavigate || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                  e.preventDefault();
+                  onNavigate('findings');
+                }}
                 className="px-5 py-3 rounded bg-emerald-500 hover:bg-emerald-400 text-[#050505] font-bold inline-flex items-center gap-2 transition-colors whitespace-nowrap shrink-0"
               >
                 <span>Explore Security Work</span>
@@ -287,7 +295,12 @@ export const Hero: React.FC<HeroProps> = ({
               <motion.a
                 whileHover={{ y: -2 }}
                 whileTap={{ scale: 0.98 }}
-                href="#linux"
+                href="/terminal"
+                onClick={e => {
+                  if (!onNavigate || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                  e.preventDefault();
+                  onNavigate('linux');
+                }}
                 className="px-5 py-3 rounded bg-[#0f0f12] hover:bg-[#141418] border border-[#1f1f23] hover:border-emerald-500/50 text-white font-medium inline-flex items-center gap-2 transition-colors whitespace-nowrap shrink-0"
               >
                 <Radar className="w-4 h-4 text-cyan-400" />
@@ -553,7 +566,12 @@ export const Hero: React.FC<HeroProps> = ({
               {/* Footer Line inside Console */}
               <div className="flex items-center justify-between text-[11px] font-mono text-[#94a3b8] pt-1">
                 <a
-                  href="#linux"
+                  href="/terminal"
+                  onClick={e => {
+                    if (!onNavigate || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                    e.preventDefault();
+                    onNavigate('linux');
+                  }}
                   className="flex items-center gap-1.5 hover:text-amber-300 transition-colors"
                 >
                   <Trophy className="w-3.5 h-3.5 text-amber-400" />

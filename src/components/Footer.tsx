@@ -1,16 +1,22 @@
 import React from 'react';
 import { Shield, Github, Linkedin, Mail, FileText, ArrowUp } from 'lucide-react';
 import { PROFILE_DATA } from '../data/profile';
+import { SectionId } from '../utils/routes';
 
 interface FooterProps {
   onOpenResumeModal: () => void;
+  onNavigate?: (sectionId: SectionId) => void;
 }
 
-export const Footer: React.FC<FooterProps> = ({ onOpenResumeModal }) => {
+export const Footer: React.FC<FooterProps> = ({ onOpenResumeModal, onNavigate }) => {
   const currentYear = new Date().getFullYear();
 
   const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (onNavigate) {
+      onNavigate('hero');
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   };
 
   return (
