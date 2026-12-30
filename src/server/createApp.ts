@@ -160,8 +160,8 @@ export function createApiApp() {
     next();
   });
 
-  // Contact Inquiry Endpoint (Unlimited requests; honeypot & validation preserved)
-  app.post('/api/contact', (req: Request, res: Response) => {
+  // Contact Inquiry Endpoint (Unlimited requests; honeypot & validation preserved; optional server-side Formspree relay)
+  app.post('/api/contact', async (req: Request, res: Response) => {
     const honeypot = typeof req.body?.website === 'string' ? req.body.website.trim() : '';
     if (honeypot.length > 0) {
       res.status(400).json({ error: 'Submission rejected by spam protection.' });
@@ -187,6 +187,38 @@ export function createApiApp() {
     if (message.length < 10 || message.length > 3000) {
       res.status(400).json({ error: 'Please provide message details (10–3000 characters).' });
       return;
+    }
+
+    const relayEndpoint = process.env.FORMSPREE_ENDPOINT?.trim() || '';
+    if (relayEndpoint) {
+      try {
+        const parsedRelay = new URL(relayEndpoint);
+        if (parsedRelay.protocol !== 'https:') {
+          throw new Error('Relay endpoint must use HTTPS');
+        }
+        const relayRes = await fetch(parsedRelay.toString(), {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json'
+          },
+          body: JSON.stringify({
+            name,
+            email,
+            _replyto: email,
+            subject,
+            _subject: `[Portfolio] ${subject} — ${name}`,
+            message
+          })
+        });
+        if (!relayRes.ok) {
+          res.status(502).json({ error: 'Unable to deliver message right now. Please email directly.' });
+          return;
+        }
+      } catch {
+        res.status(502).json({ error: 'Unable to deliver message right now. Please email directly.' });
+        return;
+      }
     }
 
     const referenceId = `SEC-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;

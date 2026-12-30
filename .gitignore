@@ -9,14 +9,17 @@ dist/
 out/
 coverage/
 .netlify/
+.vercel/
 *.tsbuildinfo
 
 # Environment variables & runtime secrets (keep .env.example as template)
 .env
 .env.*
+*.env
 !.env.example
 .secrets
 secrets/
+private/
 *.secret
 
 # Credentials, API keys & service accounts
@@ -47,6 +50,12 @@ id_ed25519*
 *.sql
 *.bak
 *.dump
+
+# Security captures & exported scan reports
+*.har
+*.pcap
+*.pcapng
+burp*.xml
 
 # Logs & temporary files
 *.log

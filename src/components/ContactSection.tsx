@@ -7,7 +7,7 @@ interface ContactSectionProps {
   onOpenResumeModal: () => void;
 }
 
-const FORMSPREE_ENDPOINT = 'https://formspree.io/f/mldwelnn';
+const CONTACT_API_ENDPOINT = '/api/contact';
 
 export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenResumeModal }) => {
   const [formData, setFormData] = useState({
@@ -72,7 +72,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenResumeModa
     setErrorMsg('');
     setSubmitting(true);
     try {
-      const res = await fetch(FORMSPREE_ENDPOINT, {
+      const res = await fetch(CONTACT_API_ENDPOINT, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -81,16 +81,15 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenResumeModa
         body: JSON.stringify({
           name: trimmedName,
           email: trimmedEmail,
-          _replyto: trimmedEmail,
           subject: formData.subject,
-          _subject: `[Portfolio] ${formData.subject} — ${trimmedName}`,
           message: trimmedMessage,
-          _gotcha: formData.website
+          website: formData.website
         })
       });
 
       const payload = (await res.json().catch(() => ({}))) as {
         ok?: boolean;
+        referenceId?: string;
         error?: string;
         errors?: Array<{ message?: string }>;
       };
@@ -104,7 +103,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenResumeModa
         return;
       }
 
-      const refCode = `MSG-${Date.now().toString(36).slice(-5).toUpperCase()}`;
+      const refCode = payload.referenceId || `MSG-${Date.now().toString(36).slice(-5).toUpperCase()}`;
       setSubmittedRef(refCode);
     } catch {
       setErrorMsg(`Network error. Please email directly at ${PROFILE_DATA.personal.email}.`);
@@ -205,7 +204,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenResumeModa
               </div>
             ) : (
               <form
-                action={FORMSPREE_ENDPOINT}
+                action={CONTACT_API_ENDPOINT}
                 method="POST"
                 onSubmit={handleSubmit}
                 className="space-y-4 font-mono text-xs"

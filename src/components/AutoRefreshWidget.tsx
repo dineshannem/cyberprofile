@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { RefreshCw, Pause, Play } from 'lucide-react';
 
 const REFRESH_INTERVAL_SECONDS = 300;
+const COUNTDOWN_WARNING_SECONDS = 10;
 const RESUME_STATE_KEY = 'dinesh_auto_refresh_resume_v1';
 
 const FUNNY_REFRESH_NOTES = [
@@ -36,8 +37,14 @@ export const AutoRefreshWidget: React.FC<AutoRefreshWidgetProps> = ({
   const toastTimerRef = useRef<number | null>(null);
   const spinTimerRef = useRef<number | null>(null);
   const resumeCleanupTimerRef = useRef<number | null>(null);
+  const restartTimerRef = useRef<number | null>(null);
 
   const triggerRefresh = useCallback(() => {
+    if (restartTimerRef.current !== null) {
+      window.clearTimeout(restartTimerRef.current);
+      restartTimerRef.current = null;
+    }
+
     const next = cycleRef.current + 1;
     cycleRef.current = next;
     const note = FUNNY_REFRESH_NOTES[(next - 2) % FUNNY_REFRESH_NOTES.length];
@@ -109,24 +116,42 @@ export const AutoRefreshWidget: React.FC<AutoRefreshWidgetProps> = ({
       if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
       if (spinTimerRef.current !== null) window.clearTimeout(spinTimerRef.current);
       if (resumeCleanupTimerRef.current !== null) window.clearTimeout(resumeCleanupTimerRef.current);
+      if (restartTimerRef.current !== null) window.clearTimeout(restartTimerRef.current);
     };
   }, []);
 
   const deferred = isGameActive || isModalOpen || isTyping;
 
   useEffect(() => {
-    if (paused || deferred) return;
+    if (paused || deferred) {
+      if (restartTimerRef.current !== null) {
+        window.clearTimeout(restartTimerRef.current);
+        restartTimerRef.current = null;
+      }
+      return;
+    }
     const interval = window.setInterval(() => {
       setSecondsLeft(prev => {
-        if (prev <= 1) {
-          window.setTimeout(() => triggerRefresh(), 0);
-          return REFRESH_INTERVAL_SECONDS;
+        if (prev <= 0) return 0;
+        if (prev === 1) {
+          if (restartTimerRef.current !== null) window.clearTimeout(restartTimerRef.current);
+          restartTimerRef.current = window.setTimeout(() => {
+            restartTimerRef.current = null;
+            triggerRefresh();
+          }, 350);
+          return 0;
         }
         return prev - 1;
       });
     }, 1000);
-    return () => window.clearInterval(interval);
+    return () => {
+      window.clearInterval(interval);
+    };
   }, [paused, deferred, triggerRefresh]);
+
+  const showRestartCountdown =
+    !paused && !deferred && secondsLeft <= COUNTDOWN_WARNING_SECONDS && secondsLeft >= 0;
+  const countdownRatio = Math.max(0, Math.min(1, secondsLeft / COUNTDOWN_WARNING_SECONDS));
 
   const mins = String(Math.floor(secondsLeft / 60)).padStart(2, '0');
   const secs = String(secondsLeft % 60).padStart(2, '0');
@@ -136,23 +161,80 @@ export const AutoRefreshWidget: React.FC<AutoRefreshWidgetProps> = ({
   const dashOffset = circumference * (1 - progress);
 
   return (
-    <div className="fixed bottom-3 right-3 sm:bottom-4 sm:right-4 z-40 flex flex-col items-end gap-2 font-mono text-[11px]">
+    <>
+      {/* Centered 10-second restart notice with background blur (non-intercepting) */}
       <AnimatePresence>
-        {toastNote && (
+        {showRestartCountdown && (
           <motion.div
-            initial={{ opacity: 0, y: 8, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 6, scale: 0.97 }}
-            transition={{ duration: 0.2 }}
-            className="max-w-[248px] px-3 py-2 rounded bg-[#0f0f12]/95 border border-emerald-500/45 text-emerald-300 shadow-lg"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.22 }}
+            aria-live="polite"
+            className="fixed inset-0 z-[70] flex items-center justify-center px-4 bg-black/45 backdrop-blur-md pointer-events-none"
           >
-            <div className="text-[10px] text-cyan-300 font-bold mb-0.5">
-              5-MIN SYNC #{cycle}
-            </div>
-            <div className="text-slate-200 leading-snug">{toastNote}</div>
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9, y: 12 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.94, y: -8 }}
+              transition={{ type: 'spring', stiffness: 320, damping: 26 }}
+              className="w-full max-w-sm rounded-xl bg-[#0f0f12]/95 border border-emerald-500/45 shadow-2xl px-7 py-6 text-center space-y-4 font-mono"
+            >
+              <div className="mx-auto w-11 h-11 rounded-full bg-[#050505] border border-cyan-400/45 flex items-center justify-center">
+                <RefreshCw className="w-5 h-5 text-emerald-400 animate-spin" />
+              </div>
+
+              <div className="space-y-1">
+                <div className="text-[11px] font-bold tracking-[0.16em] uppercase text-cyan-300">
+                  Domain Restarting
+                </div>
+                <p className="text-sm text-slate-200 leading-snug">
+                  This web application will restart in
+                </p>
+              </div>
+
+              <motion.div
+                key={secondsLeft}
+                initial={{ scale: 1.18, opacity: 0.65 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={{ duration: 0.2 }}
+                className="text-5xl font-extrabold text-emerald-400 tabular-nums leading-none"
+              >
+                {secondsLeft}s
+              </motion.div>
+
+              <div className="h-1.5 w-full rounded-full bg-[#1f1f23] overflow-hidden">
+                <div
+                  className="h-full w-full origin-left bg-gradient-to-r from-emerald-400 to-cyan-400 transition-transform duration-500 ease-linear"
+                  style={{ transform: `scaleX(${countdownRatio})` }}
+                />
+              </div>
+
+              <div className="text-[11px] text-[#94a3b8]">
+                Refreshing automatically right where you stopped.
+              </div>
+            </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
+
+      <div className="fixed bottom-3 right-3 sm:bottom-4 sm:right-4 z-40 flex flex-col items-end gap-2 font-mono text-[11px]">
+        <AnimatePresence>
+          {toastNote && (
+            <motion.div
+              initial={{ opacity: 0, y: 8, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 6, scale: 0.97 }}
+              transition={{ duration: 0.2 }}
+              className="max-w-[248px] px-3 py-2 rounded bg-[#0f0f12]/95 border border-emerald-500/45 text-emerald-300 shadow-lg"
+            >
+              <div className="text-[10px] text-cyan-300 font-bold mb-0.5">
+                5-MIN SYNC #{cycle}
+              </div>
+              <div className="text-slate-200 leading-snug">{toastNote}</div>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
       <div className="flex items-center gap-2 px-2.5 py-1.5 rounded bg-[#0f0f12]/95 border border-[#1f1f23] hover:border-emerald-500/40 shadow-lg transition-colors">
         <svg className="w-4 h-4 -rotate-90 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
@@ -210,6 +292,7 @@ export const AutoRefreshWidget: React.FC<AutoRefreshWidgetProps> = ({
           <RefreshCw className={`w-3 h-3 ${spinning ? 'animate-spin text-emerald-400' : ''}`} />
         </button>
       </div>
-    </div>
+      </div>
+    </>
   );
 };
