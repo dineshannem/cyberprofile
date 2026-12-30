@@ -319,11 +319,16 @@ main > section {
 .custom-cursor .cursor-mode-tag {
   opacity: 0;
   color: #34d399;
-  transition: opacity 0.18s ease, color 0.18s ease;
+  transition: opacity 0.16s ease, color 0.16s ease, transform 0.16s ease;
 }
 
 .custom-cursor:not([data-mode="default"]) .cursor-mode-tag {
-  opacity: 0.92;
+  opacity: 0.96;
+}
+
+.custom-cursor[data-interactive="true"]:not([data-mode="default"]) .cursor-mode-tag {
+  opacity: 1;
+  transform: translateX(-50%) scale(1.08);
 }
 
 .custom-cursor[data-mode="about"] .cursor-mode-tag { color: #34d399; }

@@ -67,13 +67,17 @@ export const About: React.FC<AboutProps> = ({ isHighlighted = false }) => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
           {/* Main Description */}
           <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.15 }}
-            transition={{ duration: 0.45 }}
+            initial={{ opacity: 0, y: 20, scale: 0.96 }}
+            whileInView={{ opacity: 1, y: 0, scale: 1 }}
+            viewport={{ once: true, amount: 0.12 }}
+            transition={{ type: 'spring', stiffness: 260, damping: 24 }}
             className="lg:col-span-7 flex flex-col justify-between gap-5"
           >
-            <div className="cyber-card p-6 rounded space-y-4">
+            <motion.div
+              whileHover={{ y: -5, scale: 1.01 }}
+              transition={{ type: 'spring', stiffness: 320, damping: 22 }}
+              className="cyber-card p-6 rounded space-y-4"
+            >
               <h3 className="text-xl font-bold text-white flex items-center gap-2">
                 <Shield className="w-5 h-5 text-emerald-400" />
                 <span>Cybersecurity Employee & ECE Engineering Background</span>
@@ -86,10 +90,14 @@ export const About: React.FC<AboutProps> = ({ isHighlighted = false }) => {
               <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
                 As a B.Tech Electronics and Communication Engineering (ECE, 2021–2025) student who transitioned into offensive security via multiple hands-on lab portals, I pair API-level fuzzing in Postman with edge proxy/origin verification to deliver clear remediation guidance. During my tenure at Rednek, I also earned Employee of the Month and Employee of the Quarter recognition and received a 5 to 8 hike within a 10-month period.
               </p>
-            </div>
+            </motion.div>
 
             {/* Target Application Scopes */}
-            <div className="bg-[#0f0f12] p-6 rounded border border-[#1f1f23] space-y-4">
+            <motion.div
+              whileHover={{ y: -4, scale: 1.008 }}
+              transition={{ type: 'spring', stiffness: 320, damping: 22 }}
+              className="cyber-card bg-[#0f0f12] p-6 rounded border border-[#1f1f23] space-y-4"
+            >
               <h4 className="text-sm font-mono font-bold text-emerald-400 flex items-center gap-2">
                 <Globe className="w-4 h-4 text-emerald-400" />
                 <span>Primary Assessment Domains & Targets</span>
@@ -107,9 +115,12 @@ export const About: React.FC<AboutProps> = ({ isHighlighted = false }) => {
                   return (
                     <motion.div
                       key={idx}
-                      whileHover={{ x: 3 }}
-                      transition={{ duration: 0.15 }}
-                      className={`p-3 rounded bg-[#050505] border border-[#1f1f23] hover:border-emerald-500/40 text-xs font-mono text-slate-200 flex items-center gap-2.5 transition-colors ${
+                      initial={{ opacity: 0, scale: 0.94, y: 10 }}
+                      whileInView={{ opacity: 1, scale: 1, y: 0 }}
+                      viewport={{ once: true, amount: 0.1 }}
+                      whileHover={{ y: -3, scale: 1.02 }}
+                      transition={{ type: 'spring', stiffness: 320, damping: 22, delay: idx * 0.03 }}
+                      className={`p-3 rounded bg-[#050505] border border-[#1f1f23] hover:border-emerald-500/50 text-xs font-mono text-slate-200 flex items-center gap-2.5 transition-colors ${
                         isLastOdd ? 'sm:col-span-2' : ''
                       }`}
                     >
@@ -123,18 +134,19 @@ export const About: React.FC<AboutProps> = ({ isHighlighted = false }) => {
               <div className="pt-2 text-[11px] font-mono text-[#94a3b8] border-t border-[#1f1f23]">
                 Specific merchant domains, program identifiers, and sensitive payloads are sanitized for NDA and responsible disclosure compliance.
               </div>
-            </div>
+            </motion.div>
           </motion.div>
 
           {/* Editorial Portrait + 4 Core Pillars Sidebar */}
           <div className="lg:col-span-5 space-y-5">
             {/* Editorial Portrait Card */}
             <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.45 }}
-              className="group rounded bg-[#0f0f12] border border-[#1f1f23] hover:border-emerald-500/40 overflow-hidden transition-colors"
+              initial={{ opacity: 0, y: 20, scale: 0.95 }}
+              whileInView={{ opacity: 1, y: 0, scale: 1 }}
+              viewport={{ once: true, amount: 0.15 }}
+              whileHover={{ y: -5, scale: 1.015 }}
+              transition={{ type: 'spring', stiffness: 280, damping: 22 }}
+              className="cyber-card group rounded bg-[#0f0f12] border border-[#1f1f23] hover:border-emerald-500/50 overflow-hidden transition-colors"
             >
               <div className="relative aspect-[16/10] overflow-hidden bg-[#0a0a0d]">
                 {portraitFailed ? (
@@ -194,12 +206,12 @@ export const About: React.FC<AboutProps> = ({ isHighlighted = false }) => {
               {PROFILE_DATA.about.pillars.map((pillar, idx) => (
                 <motion.div
                   key={idx}
-                  initial={{ opacity: 0, x: 14 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.35, delay: idx * 0.07 }}
-                  whileHover={{ y: -2 }}
-                  className="p-4 rounded bg-[#0f0f12] border border-[#1f1f23] hover:border-emerald-500/40 transition-colors space-y-1.5 group"
+                  initial={{ opacity: 0, x: 14, scale: 0.95 }}
+                  whileInView={{ opacity: 1, x: 0, scale: 1 }}
+                  viewport={{ once: true, amount: 0.1 }}
+                  transition={{ type: 'spring', stiffness: 290, damping: 23, delay: idx * 0.055 }}
+                  whileHover={{ y: -4, scale: 1.02 }}
+                  className="cyber-card p-4 rounded bg-[#0f0f12] border border-[#1f1f23] hover:border-emerald-500/50 transition-colors space-y-1.5 group"
                 >
                   <div className="flex items-center gap-3">
                     <div className="w-7 h-7 rounded bg-[#050505] border border-[#1f1f23] text-emerald-400 font-mono text-xs flex items-center justify-center font-bold group-hover:bg-emerald-500 group-hover:text-[#050505] transition-colors">

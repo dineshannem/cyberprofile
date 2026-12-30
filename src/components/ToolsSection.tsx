@@ -119,16 +119,16 @@ export const ToolsSection: React.FC<ToolsSectionProps> = ({ isHighlighted = fals
               <motion.div
                 layout
                 key={tool.id}
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.14 } }}
-                transition={{ duration: 0.24, delay: Math.min(idx * 0.02, 0.18) }}
-                whileHover={{ y: -4 }}
+                initial={{ opacity: 0, y: 18, scale: 0.93 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.95, transition: { duration: 0.14 } }}
+                transition={{ type: 'spring', stiffness: 300, damping: 24, delay: Math.min(idx * 0.02, 0.16) }}
+                whileHover={{ y: -6, scale: 1.025 }}
                 className="cyber-card p-4 rounded flex flex-col justify-between space-y-3 group"
               >
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-3">
-                    <div className="p-2.5 rounded bg-[#050505] border border-[#1f1f23] group-hover:border-emerald-500/40 transition-colors">
+                    <div className="p-2.5 rounded bg-[#050505] border border-[#1f1f23] group-hover:border-cyan-400/55 group-hover:scale-110 transition-all duration-200">
                       {getToolIcon(tool.iconName)}
                     </div>
                     <span className="text-[11px] font-mono text-[#94a3b8]">

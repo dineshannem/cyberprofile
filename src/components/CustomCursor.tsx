@@ -65,20 +65,28 @@ export const CustomCursor: React.FC = () => {
       }
     };
 
+    const applyInteractive = (nextInteractive: boolean) => {
+      if (nextInteractive === isInteractive) return;
+      isInteractive = nextInteractive;
+      if (rootRef.current) {
+        rootRef.current.dataset.interactive = nextInteractive ? 'true' : 'false';
+      }
+    };
+
     const updateDom = () => {
       rafId = 0;
       const dx = target.x - current.x;
       const dy = target.y - current.y;
-      current.x += dx * 0.24;
-      current.y += dy * 0.24;
+      current.x += dx * 0.26;
+      current.y += dy * 0.26;
 
-      const modeBaseScale = activeMode === 'default' ? 1 : activeMode === 'findings' ? 1.12 : 1.08;
+      const modeBaseScale = activeMode === 'default' ? 1 : 1.1;
       const targetScale = isPressed
-        ? 0.8
+        ? 0.84
         : isInteractive
-          ? modeBaseScale * 1.32
+          ? modeBaseScale * 1.24
           : isTextInput
-            ? 0.65
+            ? 0.72
             : modeBaseScale;
       const ds = targetScale - scaleCurrent;
       scaleCurrent += ds * 0.26;
@@ -90,7 +98,7 @@ export const CustomCursor: React.FC = () => {
 
       if (dotRef.current) {
         dotRef.current.style.opacity = isVisible && !isTextInput ? '1' : '0';
-        dotRef.current.style.transform = `translate3d(${target.x.toFixed(2)}px, ${target.y.toFixed(2)}px, 0) translate(-50%, -50%) scale(${isPressed ? 1.45 : 1})`;
+        dotRef.current.style.transform = `translate3d(${target.x.toFixed(2)}px, ${target.y.toFixed(2)}px, 0) translate(-50%, -50%) scale(${isPressed ? 1.45 : isInteractive ? 1.2 : 1})`;
       }
 
       if (Math.abs(dx) > 0.15 || Math.abs(dy) > 0.15 || Math.abs(ds) > 0.005) {
@@ -110,13 +118,15 @@ export const CustomCursor: React.FC = () => {
 
     const detectTarget = (el: EventTarget | null) => {
       if (!(el instanceof Element)) {
-        isInteractive = false;
+        applyInteractive(false);
         isTextInput = false;
         applyMode('default');
         return;
       }
       isTextInput = Boolean(el.closest('input, textarea, [contenteditable="true"]'));
-      isInteractive = !isTextInput && Boolean(el.closest('a, button, select, [role="button"], label'));
+      const hoveringInteractive =
+        !isTextInput && Boolean(el.closest('a, button, select, [role="button"], label, .cyber-card'));
+      applyInteractive(hoveringInteractive);
       applyMode(resolveCursorMode(el));
     };
 
