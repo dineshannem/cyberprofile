@@ -126,12 +126,12 @@ const GAME_OVER_ROASTS = [
   'Your production database just joined a crypto Discord.',
   'The intern committed .env to a public repo with README emojis.',
   'CVE-2026-OOPS: Forgot to strip X-Original-URL before lunch.',
-  'HR wants to know why the checkout page now redirects to a rickroll.',
+  'The checkout page now redirects to a rickroll — Dinesh Annem saw that run.',
   'Zero-day defeated you. Fortunately, it was just a 5-minute quick call.',
   'Staging survived longer than this. Slightly embarrassing.'
 ];
 
-const HIGH_SCORE_QUIP = 'Certified Production Survivor — Rednek HR is mildly impressed!';
+const HIGH_SCORE_QUIP = 'Certified Production Survivor — Dinesh Annem is genuinely impressed with your gaming skills!';
 
 function readStoredStats(): StoredStats {
   try {
